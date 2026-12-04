@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ghostrick-families-relay
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: relay
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://cjbvg9rmf6-source.github.io
