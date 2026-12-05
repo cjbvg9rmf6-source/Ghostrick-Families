@@ -9,6 +9,30 @@
     if(i<0||html.indexOf(old,i+old.length)>=0) throw new Error('Unexpected game source');
     html=html.slice(0,i)+next+html.slice(i+old.length);
   }
+  // The title screen waits for a deliberate start; older cached shells have no button.
+  const start=document.getElementById('title-start');
+  if(start){
+    await new Promise(resolve=>{
+      let frame=0,done=false,held=false;
+      const enter=()=>{
+        if(done)return;
+        done=true;cancelAnimationFrame(frame);
+        start.removeEventListener('click',enter);
+        resolve();
+      };
+      const poll=()=>{
+        let pressed=false;
+        try{pressed=Array.from(navigator.getGamepads?.()||[]).some(p=>p&&[0,9].some(i=>p.buttons[i]?.pressed));}catch(_){}
+        if(pressed&&!held){enter();return;}
+        held=pressed;frame=requestAnimationFrame(poll);
+      };
+      try{held=Array.from(navigator.getGamepads?.()||[]).some(p=>p&&[0,9].some(i=>p.buttons[i]?.pressed));}catch(_){}
+      start.addEventListener('click',enter);
+      start.disabled=false;
+      document.getElementById('status').textContent='タップ・クリック、またはコントローラーの A / START';
+      frame=requestAnimationFrame(poll);
+    });
+  }
   document.open();document.write(html);document.close();
 })().catch(()=>{
   document.querySelector('#status').textContent='ゲームを読み込めませんでした。再読み込みしてください。';
