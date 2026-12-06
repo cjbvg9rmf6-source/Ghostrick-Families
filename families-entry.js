@@ -15,6 +15,31 @@
     if(i<0||html.indexOf(old,i+old.length)>=0) throw new Error("Unexpected Ghoul update source");
     html=html.slice(0,i)+next+html.slice(i+old.length);
   }
+  const recruitEdits=[
+    ["function bar(v)","\n// Character availability is local to this browser. Keep the original fighter IDs for network compatibility.\nconst GH_KEY='gf.unlock.ghoul.v1';\nlet ghoulUnlocked=false,unlockMatchEligible=false;\ntry{ghoulUnlocked=localStorage.getItem(GH_KEY)==='1'}catch(_){}\nconst availableCount=()=>ghoulUnlocked?CH.length:CH.length-1;\nconst selectable=c=>Number.isInteger(c)&&c>=0&&c<availableCount();\nfunction refreshRoster(){\n $('fg').replaceChildren();\n $('fg').style.gridTemplateColumns='repeat('+ (ghoulUnlocked?5:4)+',1fr)';\n build();\n if($('net').classList.contains('on'))netChars();\n}\nfunction showRecruitment(index,tagline){\n const fighter=CH[index];\n const dlg=document.createElement('dialog');\n dlg.className='recruitment';dlg.setAttribute('aria-labelledby','recruit-title');\n dlg.style.setProperty('--recruit-accent',fighter.fx);\n dlg.innerHTML='<div class=\"recruit-shell\"><div class=\"recruit-art\"><img alt=\"\"></div><div class=\"recruit-copy\"><span class=\"recruit-kicker\">FAMILIES · NEW FIGHTER</span><p></p><h1 id=\"recruit-title\"></h1><span class=\"recruit-sub\">次の対戦から使用可能</span><button class=\"b\" type=\"button\" autofocus>つづける</button></div></div>';\n dlg.querySelector('img').src=IMG.p[index];dlg.querySelector('img').alt=fighter.n;\n dlg.querySelector('p').textContent=tagline;dlg.querySelector('h1').textContent=fighter.n+' 参戦！';\n const button=dlg.querySelector('button');let poll=0,armed=false;\n const close=()=>{if(dlg.open)dlg.close();else dlg.remove()};\n button.onclick=close;\n dlg.addEventListener('close',()=>{cancelAnimationFrame(poll);dlg.remove()},{once:true});\n document.body.append(dlg);\n if(typeof dlg.showModal==='function'){dlg.showModal()}else{dlg.setAttribute('open','');dlg.classList.add('fallback')}\n const pad=()=>{if(!dlg.isConnected)return;let pressed=false;try{pressed=Array.from(navigator.getGamepads?.()||[]).some(g=>g&&g.buttons[0]?.pressed)}catch(_){}\n  if(!pressed)armed=true;else if(armed){close();return}poll=requestAnimationFrame(pad)};\n poll=requestAnimationFrame(pad);\n}\nfunction completeRecruitment(){\n if(ghoulUnlocked||!unlockMatchEligible)return;\n ghoulUnlocked=true;unlockMatchEligible=false;\n try{localStorage.setItem(GH_KEY,'1')}catch(_){}\n refreshRoster();\n showRecruitment(7,'墓場より這い出す、飢えた怪物');\n}\n\nfunction bar(v)"],
+    ["</style></head><body>","</style><style>\n.recruitment{position:fixed;inset:0;margin:auto;width:min(94vw,1000px);height:auto;max-height:92dvh;padding:0;border:2px solid #80d962;border-radius:16px;overflow:hidden;background:#0d0a19;color:#f8f4ff;box-shadow:0 0 50px #3c7c3d80}\n.recruitment::backdrop{background:#070512eb}\n.recruitment.fallback{z-index:100001}\n.recruit-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(12px,3vw,32px);align-items:center;padding:clamp(12px,3vw,32px);background:radial-gradient(ellipse at 10% 50%,#45346a 0%,transparent 60%),repeating-linear-gradient(145deg,#8cd35c10 0 1px,transparent 1px 28px),linear-gradient(130deg,#1b102b,#0a1815)}\n.recruit-art{display:grid;place-items:center;min-width:0}\n.recruit-art img{display:block;width:100%;max-height:62dvh;object-fit:contain;border-radius:10px;box-shadow:0 0 24px #7dff6a38;animation:recruit-enter .45s ease-out both}\n.recruit-copy{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(4px,2vh,14px);min-width:0;animation:recruit-enter .55s .1s ease-out both}\n.recruit-kicker{font-weight:800;font-size:clamp(10px,1.8vw,16px);letter-spacing:.16em;color:#c8f0a0;border-bottom:1px solid #79ae59;padding-bottom:5px}\n.recruit-copy p{margin:0;font-size:clamp(12px,2.6vw,22px);font-weight:700;color:#ddc5ff}\n.recruit-copy h1{margin:0;line-height:1.12;font-size:clamp(25px,5.7vw,68px);color:#e9ffd7;text-shadow:0 3px 0 #152417,0 0 22px #81e26966;white-space:nowrap;font-weight:950;letter-spacing:-.03em}\n.recruit-sub{font-size:clamp(11px,2vw,16px);color:#c6d4c7}\n.recruit-copy button.b{margin:4px 0 0;padding:8px 20px;background:#c6f18e;color:#14231a;font-size:clamp(12px,2vw,17px);touch-action:manipulation}\n@keyframes recruit-enter{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}\n@media(orientation:portrait){.recruit-shell{grid-template-columns:1fr;text-align:center}.recruit-copy{align-items:center}.recruit-art img{width:auto;max-width:100%;max-height:46dvh}}\n@media(prefers-reduced-motion:reduce){.recruit-art img,.recruit-copy{animation:none}}\n</style></head><body>"],
+    ["CH.map((c,i)=>`<button class=\"ft\"","CH.slice(0,availableCount()).map((c,i)=>`<button class=\"ft\""],
+    ["if(!fg.children.length){fg.innerHTML=","if(!fg.children.length){fg.style.gridTemplateColumns='repeat('+(ghoulUnlocked?5:4)+',1fr)';fg.innerHTML="],
+    ["function setSlot(k,c){if(k===0)","function setSlot(k,c){if(c!==-1&&!selectable(c))return;if(k===0)"],
+    ["if(rC)ci=Math.random()*CH.length|0;","if(rC)ci=Math.random()*availableCount()|0;"],
+    ["let n=v<0?8:v;if(pr(0))n=(n+8)%9;if(pr(1))n=(n+1)%9;if(pr(2))n=(n+5)%9;if(pr(3))n=(n+5)%9;","const count=availableCount(),len=count+1,cols=ghoulUnlocked?5:4;let n=v<0?count:v;if(pr(0))n=(n+len-1)%len;if(pr(1))n=(n+1)%len;if(pr(2)||pr(3)){const next=n<cols?n+cols:n-cols;if(next<len)n=next;}"],
+    ["setSlot(AC,n===8?-1:n)","setSlot(AC,n===count?-1:n)"],
+    ["else if(b.id==='pza'){AUTO=!AUTO;","else if(b.id==='pza'){AUTO=!AUTO;if(AUTO)unlockMatchEligible=false;"],
+    ["function start(){S=ST[si];","function start(){unlockMatchEligible=NETL?NETL.some(e=>e.peer&&e.peer===NET.me&&e.human):!AUTO;if(!NETL){if(!selectable(ci))ci=0;CPUS=CPUS.map(c=>selectable(c)?c:-1)}S=ST[si];"],
+    ["do c=rnd()*CH.length|0;while(used.includes(c)&&used.length<CH.length)","do c=rnd()*availableCount()|0;while(used.includes(c)&&used.length<availableCount())"],
+    ["if(NET.host)netCmd({t:'end',w:w?w.i:-1})}","if(NET.host)netCmd({t:'end',w:w?w.i:-1});completeRecruitment()}"],
+    ["function netChars(){$('ncg').innerHTML=CH.map","function netChars(){$('ncg').innerHTML=CH.slice(0,availableCount()).map"],
+    ["if(!t)return;ci=+t.dataset.c;build();netChars();try{NET.rm&&NET.rm.presence({c:ci})}","if(!t||!selectable(+t.dataset.c))return;ci=+t.dataset.c;build();netChars();try{NET.rm&&NET.rm.presence({c:ci,gh:ghoulUnlocked?1:0})}"],
+    ["list=hum.map(p=>[Math.max(0,Math.min(CH.length-1,p.presence.c|0)),p.peer]),u=list.map(e=>e[0]);","list=hum.map(p=>[Math.max(0,Math.min(p.presence.gh===0?CH.length-2:CH.length-1,p.presence.c|0)),p.peer]),u=list.map(e=>e[0]),cpuCount=ghoulUnlocked&&hum.every(p=>p.presence.gh===1)?CH.length:CH.length-1;"],
+    ["do c=rnd()*CH.length|0;while(u.includes(c))","do c=rnd()*cpuCount|0;while(u.includes(c))"],
+    ["c:ci,h:host?1:0","c:ci,h:host?1:0,gh:ghoulUnlocked?1:0"],
+    ["else if(d.t==='end'&&NET.client){","else if(d.t==='end'&&NET.client&&state==='play'&&!$('res').classList.contains('on')){"],
+    ["syncMatchInput();BGM.stop()}}\nfunction netOnInp","syncMatchInput();BGM.stop();completeRecruitment()}}\nfunction netOnInp"]];
+  for(const [old,next] of recruitEdits){
+    const i=html.indexOf(old);
+    if(i<0||html.indexOf(old,i+old.length)>=0) throw new Error("Unexpected recruitment source: "+old.slice(0,90));
+    html=html.slice(0,i)+next+html.slice(i+old.length);
+  }
   // The title screen waits for a deliberate start; older cached shells have no button.
   const start=document.getElementById('title-start');
   if(start){
@@ -40,7 +65,8 @@
     });
   }
   document.open();document.write(html);document.close();
-})().catch(()=>{
+})().catch(error=>{
+  console.error(error);
   document.querySelector('#status').textContent='ゲームを読み込めませんでした。再読み込みしてください。';
 });
 
