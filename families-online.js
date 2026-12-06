@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const localized=text=>window.FamiliesI18n?.text(text)??text;
   const errors = {
     'bad-code':'中継用のルームコードを確認してください',
     'code-taken':'このコードは使用中です。もう一度作ってください',
@@ -32,7 +33,7 @@
           if(i===0)onWait?.();
           await new Promise(r=>setTimeout(r,2400));
         }
-        throw {code:'中継サーバーの起動を待ちましたが、接続できませんでした'};
+        throw {code:localized('中継サーバーの起動を待ちましたが、接続できませんでした')};
       })();
       try{await waking}finally{waking=null}
     }
@@ -47,7 +48,7 @@
       const emitRoster=(left=[])=>{for(const fn of presListeners)fn(presence(peers,left))};
       await new Promise((resolve,reject)=>{
         const timeout=setTimeout(()=>fail('中継サーバーに接続できませんでした'),10000);
-        const fail=code=>{if(settled)return;settled=true;clearTimeout(timeout);closed=true;socket.close();reject({code})};
+        const fail=code=>{if(settled)return;settled=true;clearTimeout(timeout);closed=true;socket.close();reject({code:localized(code)})};
         socket.addEventListener('open',()=>send({t:'join',code,host}),{once:true});
         socket.addEventListener('message',e=>{
           let d;try{d=JSON.parse(e.data)}catch{return}
@@ -65,7 +66,7 @@
           if(!ready){fail('中継サーバーとの接続が切れました');return}
           const previousHost=peers.find(p=>p.presence?.h===1);
           if(!host&&previousHost)emitRoster([previousHost]);
-          for(const fn of errorsListeners)fn({code:closeMessage||'中継サーバーとの接続が切れました'});
+          for(const fn of errorsListeners)fn({code:localized(closeMessage||'中継サーバーとの接続が切れました')});
         });
       });
       return {

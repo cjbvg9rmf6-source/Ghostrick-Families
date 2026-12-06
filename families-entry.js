@@ -1,5 +1,7 @@
 'use strict';
 (async()=>{
+  const locale=window.FamiliesI18n;
+  locale?.mount();
   const r=await fetch('./families-game-source.html');
   if(!r.ok) throw new Error('Source status '+r.status);
   let html=await r.text();
@@ -60,13 +62,22 @@
       try{held=Array.from(navigator.getGamepads?.()||[]).some(p=>p&&[0,9].some(i=>p.buttons[i]?.pressed));}catch(_){}
       start.addEventListener('click',enter);
       start.disabled=false;
-      document.getElementById('status').textContent='タップ・クリック、またはコントローラーの A / START';
+      const prompt='タップ・クリック、またはコントローラーの A / START';
+      document.getElementById('status').textContent=locale?.text(prompt)??prompt;
       frame=requestAnimationFrame(poll);
     });
+  }
+  if(locale){
+    html=html.replace('<script src="sprites.js"></script>','<script src="families-i18n.js?v=1"></script><script src="sprites.js"></script>');
+    html=html.replace('</body>', '<script>window.FamiliesI18n?.mount();</script></body>');
+    html=html.replace(/(cx\.(?:fillText|strokeText)\()p\.lbl\.s/g,'$1(window.FamiliesI18n?.text(p.lbl.s)??p.lbl.s)');
+    html=locale.html(html);
   }
   document.open();document.write(html);document.close();
 })().catch(error=>{
   console.error(error);
-  document.querySelector('#status').textContent='ゲームを読み込めませんでした。再読み込みしてください。';
+  const status=document.querySelector('#status');
+  const msg='ゲームを読み込めませんでした。再読み込みしてください。';
+  if(status)status.textContent=window.FamiliesI18n?.text(msg)??msg;
 });
 
