@@ -73,7 +73,12 @@
     html=html.replace(/(cx\.(?:fillText|strokeText)\()p\.lbl\.s/g,'$1(window.FamiliesI18n?.text(p.lbl.s)??p.lbl.s)');
     html=locale.html(html);
   }
-  document.open();document.write(html);document.close();
+  
+// Telemetry is applied after localized source transformations; source offsets remain unchanged.
+html=html.replace("state='play';$('res').classList.remove('on');","window.GhostrickUsage?.start(AUTO?'watch':NET.on?'online':'offline');state='play';$('res').classList.remove('on');");
+html=html.replace("</body>","<script>setInterval(()=>{try{if(state==='end'||document.getElementById('res')?.classList.contains('on'))window.GhostrickUsage?.end();else if(state==='sel')window.GhostrickUsage?.abandon()}catch(_){}},250);</script></body>");
+html=html.replace("</head>",'<script src="ghostrick-usage.js?v=1"></script></head>');
+document.open();document.write(html);document.close();
 })().catch(error=>{
   console.error(error);
   const status=document.querySelector('#status');
