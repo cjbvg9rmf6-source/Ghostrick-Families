@@ -80,6 +80,9 @@
 html=html.replace("state='play';$('res').classList.remove('on');","window.GhostrickUsage?.start(AUTO?'watch':NET.on?'online':'offline');state='play';$('res').classList.remove('on');");
 html=html.replace("</body>","<script>setInterval(()=>{try{if(state==='end'||document.getElementById('res')?.classList.contains('on'))window.GhostrickUsage?.end();else if(state==='sel')window.GhostrickUsage?.abandon()}catch(_){}},250);</script></body>");
 html=html.replace("</head>",'<script src="ghostrick-usage.js?v=2"></script></head>');
+html = html.replace(/(<meta\b[^<>]*\bname\s*=\s*["\']viewport["\'][^<>]*\bcontent\s*=\s*)(["\'])(.*?)\2/gi,(all,start,q,value)=>start+q+value.split(',').map(x=>x.trim()).filter(x=>! /^(?:maximum-scale|user-scalable)\s*=/i.test(x)).concat(['maximum-scale=1','user-scalable=no']).join(',')+q);
+html = html.replace(/(touch-action\s*:\s*)(manipulation|pinch-zoom)\b/g,(all,pre,value)=>pre+(value==='manipulation'?'pan-x pan-y':'none'));
+html = html.replace(/<\/head\s*>/i,tag=>"<style data-game-zoom-lock=\"1\">:where(html,body){touch-action:pan-x pan-y}</style><script data-game-zoom-lock=\"1\">(()=>{\n  const cancel = event => { if (event.cancelable) event.preventDefault(); };\n  const opts = { capture:true, passive:false };\n  for (const type of ['gesturestart','gesturechange','gestureend']) {\n    window.addEventListener(type,cancel,opts);\n  }\n  // Chromium and Firefox report trackpad pinch as a Ctrl+wheel event.\n  window.addEventListener('wheel',event=>{if(event.ctrlKey)cancel(event);},opts);\n  window.addEventListener('keydown',event=>{\n    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;\n    if (['+','=','-','0','Add','Subtract'].includes(event.key) ||\n        ['NumpadAdd','NumpadSubtract','Numpad0'].includes(event.code)) cancel(event);\n  },opts);\n})();\n</script>"+tag);
 document.open();document.write(html);document.close();
 })().catch(error=>{
   console.error(error);
