@@ -44,6 +44,12 @@
     if(i<0||html.indexOf(old,i+old.length)>=0) throw new Error("Unexpected recruitment source: "+old.slice(0,90));
     html=html.slice(0,i)+next+html.slice(i+old.length);
   }
+  // A host can start only after this lobby confirms its own seat.
+  for(const [old,next] of [["id=\"nsb\" style=\"display:none\"", "id=\"nsb\" style=\"display:none\" disabled"], ["$('nsb').onclick=()=>{if(!NET.host||!NET.rm)return;", "function canStartNetLobby(){return !!(NET.host&&NET.rm&&!NET.on&&NET.me&&NET.order.some(p=>p.peer===NET.me&&p.presence.h===1))}\n$('nsb').onclick=()=>{if(!canStartNetLobby())return;"], ["async function netLeave(cancel=true){if(cancel)netEntryEpoch++;", "async function netLeave(cancel=true){if(cancel)netEntryEpoch++;NET.me='';NET.order=[];NET.lastL=null;$('nl').innerHTML='';$('nsb').disabled=true;$('nsb').style.display='none';"], ["if(me)NET.me=me.peer;", "NET.me=me?.peer||'';"], ["$('nsb').style.display=NET.host&&!NET.on?'inline-block':'none';", "$('nsb').style.display=NET.host&&!NET.on?'inline-block':'none';$('nsb').disabled=!canStartNetLobby();"]]){
+    const i=html.indexOf(old);
+    if(i<0||html.indexOf(old,i+old.length)>=0)throw new Error('Unexpected lobby source: '+old.slice(0,70));
+    html=html.slice(0,i)+next+html.slice(i+old.length);
+  }
   // The title screen waits for a deliberate start; older cached shells have no button.
   const start=document.getElementById('title-start');
   if(start){
