@@ -67,7 +67,7 @@ html.families-phone #pad #knob{width:40%;height:40%;margin:-20% 0 0 -20%}
 #ft-tools p[hidden]{display:none;}
 #ft-tools button{min-height:29px;margin:0 2px;border-radius:7px;background:#463169;color:white;border:1px solid #9c87c7;padding:2px 7px}
 #ft-tools [data-cmd=save]{background:#dec5ff;color:#221638;font-weight:bold}
-.ft-control{z-index:1;border:2px solid #fff9;background:#59418fbb;color:#fff;font-weight:bold}
+.ft-control{pointer-events:auto;z-index:1;border:2px solid #fff9;background:#59418fbb;color:#fff;font-weight:bold}
 .ft-control[data-action=stick]{--fw:var(--ft-s);--fh:var(--ft-s);border-radius:50%;background:#373058a0}
 .ft-control[data-action=stick]::before{content:"";position:absolute;width:40%;height:40%;left:30%;top:30%;border-radius:50%;background:#fff4;pointer-events:none}
 .ft-control[data-moving=true]{z-index:3;outline:2px solid #ffd886}
