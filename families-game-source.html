@@ -208,10 +208,11 @@ const CH=[
 {n:'シュタイン',k:'stein',c:'#b02020',a:'#3a8a3a',sk:'#7a9ac8',h:'#111',sp:4.2,jm:11.8,g:.62,wt:1.15,pw:1.15,fx:'#b9a0ff'},
 {n:'ランタン',k:'lant',c:'#4a3a6a',a:'#e86a1a',sk:'#ff9a1a',h:'#8a1a3a',sp:5,jm:12.8,wt:1,pw:1,fx:'#6a8aff',g:.43},
 {n:'スペクター',k:'ghost',c:'#fff',a:'#e02030',sk:'#fff',h:'#fff',sp:5.6,jm:13,wt:1,pw:1,fx:'#7a5aff',g:.42}];
+// Platform specs: [left, right, deck-height, source-skin, motion].
 const ST=[
-{n:'月夜の洋館',g:'左右の足場が上下に動く',fl:[385,1385,538],pl:[[760,1020,345],[505,695,428],[1087,1275,428]]},
-{n:'黄昏の墓地',g:'足場が左右で高さ違い・交互に消える',fl:[395,1370,542],pl:[[760,1015,341],[430,648,433],[1130,1345,433]]},
-{n:'雲上の遊園地',g:'左右の足場が横にスライド',fl:[520,1260,506],pl:[[770,1010,348],[515,705,411],[1085,1275,411]]}];
+{n:'月夜の洋館',g:'段差のある2つの床。昇降台から上階へ',ground:[[350,825,535,0],[925,1435,565,0]],spawn:[[0,520],[1,1265],[0,715],[1,1045]],home:0,pl:[[455,689,426,1,'lift-up'],[709,953,324,2],[982,1208,369,2],[1225,1435,454,3,'lift-down']]},
+{n:'黄昏の墓地',g:'上も下も、2つずつ薄れて消える。足場は必ず残る',ground:[[352,655,535,0,'grave-0'],[749,1033,575,0,'grave-1'],[1127,1422,526,0,'grave-2']],spawn:[[0,500],[2,1274],[1,818],[1,964]],home:1,pl:[[425,681,365,1,'grave-1'],[748,1026,456,2,'grave-2'],[1100,1356,342,3,'grave-0']]},
+{n:'雲上の遊園地',g:'広い谷間をゴンドラ2台で渡る',ground:[[424,738,560,0],[937,1315,518,0]],spawn:[[0,517],[1,1213],[0,665],[1,1022]],home:1,pl:[[587,867,459,1,'shuttle-low'],[931,1211,383,2,'shuttle-high']]}];
 const AT={a:{su:3,ac:4,en:9,dmg:3,b:2.8,g:.028,ang:[1,-.3],bx:[10,-42,44,34]},
 s1:{su:8,ac:0,en:14},
 ut:{su:5,ac:6,en:12,dmg:5,b:4,g:.045,ang:[.2,-1],bx:[-30,-94,60,70],sym:1},
@@ -242,7 +243,7 @@ const ld=s=>{const i=new Image();i.src=s;return i},bgs=IMG.b.map(ld),PI=IMG.p.ma
 const SZ=[1,.8,1.5,1.1,3,1.1,1.1],TH0=[82,76,78,74,100,88,72],TH=TH0.map((h,i)=>h*SZ[i]),ZS=p=>SZ[p.ci]||1,WM=[1,.9,1.1,1.04,1,1.04,1.04];
 SPR.forEach(d=>{for(const k in d){if(k==='x')for(const j in d.x)d.x[j].forEach(f=>f.i=ld(f.u));else if(k!=='xk')d[k].forEach(f=>f.i=ld(f.u))}});
 const FXI={};for(const k in FXD)FXI[k]=FXD[k].map(f=>({...f,i:ld(f.u)}));
-STG.forEach((a,i)=>{const t=ST[i];t.fl=a.fl;t.pl=a.pl;t.art={far:ld(a.far),mid:ld(a.mid),mb:a.mb,mw:a.mw,ov:a.ov,pf:a.pf,plats:a.plats.map(p=>({...p,i:ld(p.u)}))}});
+STG.forEach((a,i)=>{const t=ST[i];t.fl=[t.ground[0][0],t.ground.at(-1)[1],t.ground[t.home][2]];t.art={far:ld(a.far),mid:ld(a.mid),mb:a.mb,mw:a.mw,ov:a.ov,pf:a.pf,plats:a.plats.map((p,k)=>({...p,deck:k?a.pl[k-1]:a.fl,i:ld(p.u)}))}});
 const fv=(n,p)=>FXI['c'+p.ci+'_'+n]?'c'+p.ci+'_'+n:n;
 const HS=['pink','ice_blue','red','orange','light_violet','blue','purple'];
 const AK={a:'g',ft:'g',ut:'g',dt:'g',na:'a',fa:'a',ba:'a',ua:'a',da:'a'};
@@ -445,15 +446,18 @@ const cur=[0,1,2,3,4,5,6,7,12,11].map(bt),pv=PB[i]||[],pr=k=>cur[k]&&!pv[k];
 o.jump=pr(0);o.s2=pr(1);o.atk=pr(2);o.s1=pr(3);o.dash=pr(4);o.sm=pr(5);o.smH=bt(5);o.grab=pr(7);o.guard=bt(6);o.u=ay<-.5||bt(12);o.taunt=pr(9);PB[i]=cur;return o}
 function start(){S=ST[si];const u=[ci];PL=NETL?NETL.map((e,i)=>{const p=mk(i,e.c,e.human);p.net=!!e.peer&&e.peer!==NET.me;p.peer=e.peer;return p}):[mk(0,ci,true)];
 if(!NETL){const used=[ci,...CPUS.slice(0,np-1).filter(x=>x>=0)];for(let i=1;i<np;i++){let c=CPUS[i-1];if(c<0){do c=rnd()*7|0;while(used.includes(c)&&used.length<7);used.push(c)}PL.push(mk(i,c,false))}}
-const f=S.fl,xs=[f[0]+110,f[1]-110,f[0]+330,f[1]-330];
+const center=(S.fl[0]+S.fl[1])/2;
 const gps=navigator.getGamepads?navigator.getGamepads():[];
-PL.forEach((p,i)=>{p.pad=i;if(i>0&&gps[i])p.human=true;p.jc=p.ch.aj??1;p.x=xs[i];p.y=f[2];p.f=p.x<887?1:-1;p.on=true;p.pl=1});
-PLAT=[[f[0],f[1],f[2],1],...S.pl.map(a=>[a[0],a[1],a[2],0])];GT=-1;MT=0;gimUpd();
-PR=[];ZN=[];RP=[];EF=[];PT=[];LT=[];LED=[null,null];ZOOM={t:0};FZ=0;CD=160;GO=0;endT=0;Object.assign(cam,{x:887,y:430,vw:1300});
+PL.forEach((p,i)=>{p.pad=i;if(i>0&&gps[i])p.human=true;p.jc=p.ch.aj??1;const [floor,x]=S.spawn[i];p.x=x;p.y=S.ground[floor][2];p.f=p.x<center?1:-1;p.on=true;p.pl=1});
+PLAT=[...S.ground,...S.pl].map(([x0,x1,y],j)=>[x0,x1,y,Number(j<S.ground.length)]);
+LED=Array(S.ground.length*2).fill(null);
+PL.forEach((p,i)=>p.pq=PLAT[S.spawn[i][0]]);
+GT=-1;MT=0;gimUpd();
+PR=[];ZN=[];RP=[];EF=[];PT=[];LT=[];ZOOM={t:0};FZ=0;CD=160;GO=0;endT=0;Object.assign(cam,{x:center,y:430,vw:1300});
 state='play';$('res').classList.remove('on');ui();BGM.start(si)}
 function spark(x,y,col,n=10){for(let i=0;i<n;i++){const a=rnd()*6.28,s=1+rnd()*5;PT.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:18+rnd()*12,col})}}
 function leave(p){if(p.ledge>=0){if(LED[p.ledge]===p)LED[p.ledge]=null;p.ledge=-1}p.hang=0}
-function resp(p){SFX.p('resp');p.fl=0;p.fu=false;RP.push({x:887,y:215,t:170,o:p});p.x=887;p.y=140;p.vx=p.vy=0;p.pct=0;p.inv=170;p.hs=0;p.jc=p.ch.aj??1;p.on=false;p.f=1;p.dash=0;p.at=null;p.rsp=60}
+function resp(p){SFX.p('resp');p.fl=0;p.fu=false;const home=respawnGround(),x=(home[0]+home[1])/2;RP.push({x,y:home[2]-325,t:170,o:p});p.x=x;p.y=home[2]-400;p.vx=p.vy=0;p.pct=0;p.inv=170;p.hs=0;p.jc=p.ch.aj??1;p.on=false;p.f=1;p.dash=0;p.at=null;p.rsp=60}
 function ko(p){SFX.p('ko');const hw=W/cam.sc/2,hh=H/cam.sc/2;
 LT.push({x:Math.max(cam.x-hw+25,Math.min(cam.x+hw-25,p.x)),y:Math.max(cam.y-hh+20,Math.min(cam.y+hh-20,p.y)),t:95,col:PC[p.i]});
 {const l=LT[LT.length-1];fx('ko_flash',l.x,l.y,260,26)}leave(p);p.st--;p.dead=105;p.hs=0;p.at=null;p.vx=p.vy=0;p.guard=false;if(p.st<=0){p.out=true;p.dead=0}}
@@ -514,12 +518,13 @@ function upd(p){if(p.out)return;
 if(p.dead>0){if(--p.dead===0&&p.st>0)resp(p);return}
 const c=p.ch,I=p.in,fl=S.fl;
 if(p.inv>0)p.inv--;if(p.dcd>0)p.dcd--;if(p.gcd>0)p.gcd--;if(p.drop>0)p.drop--;if(p.gl>0)p.gl--;if(p.arm>0)p.arm--;if(p.lbl&&p.lbl.t>0)p.lbl.t--;if(p.dj>0)p.dj--;if(p.fl>0&&(p.hs>0||p.on||p.dash>0||p.hang>0||p.dg>0||p.cl>0))p.fl=0;if(p.rl>0)p.rl--;if(p.rsp>0)p.rsp--;if(p.sbk>0)p.sbk--;if(p.thT>0)p.thT--;if(p.hd>0)p.hd--;if(p.cl>0)p.cl--;if(p.slip>0){p.slip--;if(p.slip%7===0)spark(p.x,p.y-4,'#bfeaff',2)}
-if(p.hang>0){const s=p.ledge,lx=s?fl[1]:fl[0],ox=s?-1:1;p.hang--;p.vx=p.vy=0;
-if(I.jump){p.x=lx+ox*22;p.y=fl[2]-6;leave(p);p.vy=-c.jm*.95;p.on=false;p.inv=20;p.gcd=20}
-else if(I.guard){p.x=lx+ox*95;p.y=fl[2];leave(p);p.on=true;p.inv=36;p.gcd=20;p.jc=p.ch.aj??1;p.cl=18;p.clK=1}
-else if(I.atk||I.sm||I.s1||I.s2||(p.hang<200&&(s?I.l:I.r))){p.x=lx+ox*26;p.y=fl[2];leave(p);p.on=true;p.inv=40;p.gcd=20;p.jc=p.ch.aj??1;p.f=ox;p.cl=18;p.clK=0;if(I.atk||I.sm)beg(p,'ft')}
+if(p.hang>0){const e=terrainEdge(p.ledge);if(!e?.floor.sol){leave(p);p.gcd=15}else{
+const {x:lx,y:ly,inward:ox}=e;p.hang--;p.vx=p.vy=0;
+if(I.jump){p.x=lx+ox*22;p.y=ly-6;leave(p);p.vy=-c.jm*.95;p.on=false;p.inv=20;p.gcd=20}
+else if(I.guard){p.x=lx+ox*95;p.y=ly;leave(p);p.on=true;p.pq=e.floor;p.pl=1;p.inv=36;p.gcd=20;p.jc=p.ch.aj??1;p.cl=18;p.clK=1}
+else if(I.atk||I.sm||I.s1||I.s2||(p.hang<200&&(ox<0?I.l:I.r))){p.x=lx+ox*26;p.y=ly;leave(p);p.on=true;p.pq=e.floor;p.pl=1;p.inv=40;p.gcd=20;p.jc=p.ch.aj??1;p.f=ox;p.cl=18;p.clK=0;if(I.atk||I.sm)beg(p,'ft')}
 else if(I.d||p.hang<=0){leave(p);p.gcd=45;p.vy=1}
-return}
+return}}
 const gr=p.on,dir=(I.r?1:0)-(I.l?1:0);
 if(p.hs>0){p.hs--;p.vx*=.986;p.vy+=.46;p.guard=false;
 if(p.hs>6&&p.stunT<=0&&Math.hypot(p.vx,p.vy)>3){p.vx+=((I.r?1:0)-(I.l?1:0))*.13;p.vy+=((I.d?1:0)-(I.u?1:0))*.1}}
@@ -556,29 +561,93 @@ if(p.dash>0){p.dash--;if(!p.dash)p.vx*=.4}
 else if(p.fl>0){p.fl--;p.vy+=(.7-p.vy)*.22;if(I.d){p.fl=0}if(p.fl%6===0)spark(p.x-p.f*18,p.y-6,'#ffd93a',1)}
 else{p.vy+=(c.g||.55)*(p.gl>0?.3:1);const mx=I.d&&!gr&&p.vy>0?15:(p.ci===6?8.5:11);if(p.vy>mx)p.vy=mx}}}
 // ledge grab
-if(!p.on&&p.vy>0&&!I.d&&p.gcd<=0&&p.hs<=0&&!p.at&&p.dg<=0)for(let s=0;s<2;s++){const lx=s?fl[1]:fl[0],ly=fl[2];
-if(!LED[s]&&Math.abs(p.x-lx)<90&&p.y>ly-30&&p.y<ly+130){p.hang=240;SFX.p('ledge');p.ledge=s;LED[s]=p;p.x=lx+(s?16:-16);p.y=ly+44;p.vx=p.vy=0;p.f=s?-1:1;p.jc=p.ch.aj??1;p.da=false;p.s2u=false;p.ad=false;p.fu=false;p.fl=0;p.dash=0;spark(p.x,p.y,'#fff',6);return}}
+if(!p.on&&p.vy>0&&!I.d&&p.gcd<=0&&p.hs<=0&&!p.at&&p.dg<=0)for(let s=0;s<LED.length;s++){
+const {floor,x:lx,y:ly,inward:ox}=terrainEdge(s),outside=(lx-p.x)*ox;
+if(floor.sol&&!LED[s]&&outside>=0&&outside<72&&p.y>ly-12&&p.y<ly+110){p.hang=240;SFX.p('ledge');p.ledge=s;LED[s]=p;p.x=lx-ox*16;p.y=ly+44;p.vx=p.vy=0;p.f=ox;p.jc=p.ch.aj??1;p.da=false;p.s2u=false;p.ad=false;p.fu=false;p.fl=0;p.dash=0;spark(p.x,p.y,'#fff',6);return}}
 p.pdir=dir;p.pdn=!!I.d;p.pg=!!I.guard;
 const oy=p.y;p.x+=p.vx;p.y+=p.vy;p.on=false;p.pl=0;
 if(p.vy>=0)for(const q of PLAT.concat(RP.filter(r=>r.o===p).map(r=>[r.x-70,r.x+70,r.y,0])))if(p.x>q[0]-6&&p.x<q[1]+6&&oy<=q[2]+.5&&p.y>=q[2]&&(p.drop<=0||q[3])&&q.sol!==false){p.pq=q;p.y=q[2];p.jc=p.ch.aj??1;p.da=false;p.s2u=false;p.ad=false;p.fu=false;p.fl=0;
 if(p.hs>0&&p.vy>8){p.vy*=-.35;p.hs=Math.min(p.hs,10);shake=Math.max(shake,2)}else{if(p.vy>5){fx('dust',p.x,p.y,56,18,'b');SFX.p('land')}p.vy=0;p.on=true;p.pl=q[3]}break}
 if(p.x<-260||p.x>2034||p.y>1040||p.y<-460)ko(p)}
-function ai(p){const I=p.in={},a=p.ai,fl=S.fl;if(!al(p)||p.hs>0)return;
+function terrainEdge(s){
+ if(s<0||s>=S.ground.length*2)return null;
+ const floor=PLAT[s>>1],right=Boolean(s&1);
+ return {floor,x:floor[Number(right)],y:floor[2],inward:right?-1:1};
+}
+// A pair starts its warning every six seconds. Only one pair can be non-solid at a time.
+const graveStart=300,graveInterval=360,graveCycle=graveInterval*3;
+const graveWarning=120,graveHidden=126,graveReform=54,graveSolidReturn=graveWarning+graveHidden+graveReform;
+function graveTiming(spec,g=GT){
+ const tag=spec?.[4];
+ if(!tag?.startsWith('grave-'))return {phase:null,solid:true,solidFor:Infinity};
+ const t=g-graveStart-graveInterval*Number(tag.slice(6));
+ if(t<0)return {phase:null,solid:true,solidFor:graveWarning-t};
+ const phase=t%graveCycle;
+ if(phase<graveWarning)return {phase,solid:true,solidFor:graveWarning-phase};
+ if(phase<graveSolidReturn)return {phase,solid:false,solidFor:0};
+ return {phase,solid:true,solidFor:graveCycle-phase+graveWarning};
+}
+function floorSolidFor(q){
+ const i=PLAT.indexOf(q);
+ return graveTiming(i<S.ground.length?S.ground[i]:S.pl[i-S.ground.length]).solidFor;
+}
+function respawnGround(){
+ const priority=[S.home,...S.ground.map((_,i)=>i).filter(i=>i!==S.home)];
+ // The respawn disk lasts 170 frames, then the fighter must still have a solid landing below.
+ const scored=priority.map(i=>({f:S.ground[i],safe:graveTiming(S.ground[i]).solidFor}));
+ return (scored.find(o=>o.safe>=230)||scored.sort((a,b)=>b.safe-a.safe)[0]).f;
+}
+function nearestSolidGround(x,y,minSolid=0){
+ let best=null,cost=Infinity;
+ for(let j=0;j<S.ground.length;j++){
+   const q=PLAT[j];if(!q.sol||floorSolidFor(q)<minSolid)continue;
+   const nx=Math.max(q[0]+42,Math.min(q[1]-42,x));
+   const score=Math.abs(nx-x)+Math.max(0,y-q[2])*.65;
+   if(score<cost){cost=score;best={q,x:nx}}
+ }
+ return best;
+}
+function ai(p){const I=p.in={},a=p.ai;if(!al(p)||p.hs>0)return;
 if(p.hang>0){if(++a.h>40+(p.i*13)){I.jump=1;a.h=0}return}
-const off=!p.on&&(p.x<fl[0]-5||p.x>fl[1]+5||p.y>fl[2]+8);
-if(off){const tx=(fl[0]+fl[1])/2;I[p.x<tx?'r':'l']=1;
-if(p.vy>0&&p.jc>0&&p.y>fl[2]-50&&rnd()<.2)I.jump=1;
-if(p.ci===0&&p.vy>0&&p.jc<=0&&!p.fu&&p.fl<=0&&p.y>fl[2]-60&&rnd()<.3)I.jump=1;
-if(p.y>fl[2]+60&&!p.s2u&&rnd()<.1)I.s2=1;
+const safe=nearestSolidGround(p.x,p.y,120);
+ const rescue=safe||nearestSolidGround(p.x,p.y),groundY=rescue?.q[2]??S.fl[2];
+ if(p.on&&p.pq?.sol&&floorSolidFor(p.pq)<=96&&safe&&safe.q!==p.pq)a.escape=safe.q;
+ if(a.escape){
+   if(!a.escape.sol||floorSolidFor(a.escape)<100)a.escape=safe?.q??null;
+   const q=a.escape;
+   if(!q||p.on&&p.pq?.sol&&floorSolidFor(p.pq)>120)a.escape=null;
+   else {
+    const x=Math.max(q[0]+35,Math.min(q[1]-35,p.x));
+    const dx=x-p.x,dir=Math.sign(dx);
+    if(Math.abs(dx)>5)I[dir>0?'r':'l']=1;
+    if(p.on&&p.pq&&dir&&Math.abs(p.pq[dir>0?1:0]-p.x)<24)I.jump=1;
+    if(!p.on&&p.vy>1&&p.jc>0&&(Math.abs(dx)>35||p.y>q[2]-22))I.jump=1;
+    return;
+   }
+ }
+const outside=rescue&&p.x<rescue.q[0]-5||rescue&&p.x>rescue.q[1]+5;
+const off=!p.on&&(p.y>groundY+8||outside&&p.vy>=0&&p.y>groundY-66);
+if(off){const tx=rescue?.x??(S.fl[0]+S.fl[1])/2;I[p.x<tx?'r':'l']=1;
+if(p.vy>0&&p.jc>0&&p.y>groundY-62)I.jump=1;
+if(p.ci===0&&p.vy>0&&p.jc<=0&&!p.fu&&p.fl<=0&&p.y>groundY-60&&rnd()<.3)I.jump=1;
+if(p.y>groundY+54&&!p.s2u&&rnd()<.16)I.s2=1;
 if(!p.da&&rnd()<.03)I.dash=1;I.grab=1;return}
 let t=null,bd=1e9;PL.forEach(q=>{if(q!==p&&al(q)){const d=Math.abs(q.x-p.x)+Math.abs(q.y-p.y)*.5;if(d<bd){bd=d;t=q}}});if(!t)return;
 const dx=t.x-p.x,dy=t.y-p.y,ad=Math.abs(dx);
-const st=AIS[p.ci]||{},zf=1+(ZS(p)-1)*.5,ar=(st.ar||78)*zf,kp=st.keep,edge=p.x<fl[0]+70||p.x>fl[1]-70;
+const st=AIS[p.ci]||{},zf=1+(ZS(p)-1)*.5,ar=(st.ar||78)*zf,kp=st.keep,footing=p.on&&p.pl&&p.pq?.sol?p.pq:null,edge=!!footing&&(p.x<footing[0]+70||p.x>footing[1]-70);
 if(a.ret>0){a.ret--;I[(edge?dx>0:dx<0)?'r':'l']=1}
 else if(kp&&ad<kp[0]&&!edge&&p.on&&t.pct<70)I[dx>0?'l':'r']=1;
 else if(kp&&ad<kp[1]&&t.pct<70){}
 else if(ad>ar*.6)I[dx>0?'r':'l']=1;else if(rnd()<.1)I[dx>0?'r':'l']=1;
-if(p.on&&p.pl&&((I.r&&p.x>fl[1]-25)||(I.l&&p.x<fl[0]+25)))I.r=I.l=0;
+if(footing){
+ const dir=I.r?1:I.l?-1:0,atEdge=dir===1?p.x>footing[1]-38:dir===-1&&p.x<footing[0]+38;
+ if(atEdge){
+   const from=PLAT.indexOf(footing);
+   const targetFloor=S.ground.map((_,i)=>PLAT[i]).find((q,i)=>q.sol&&floorSolidFor(q)>=115&&(i-from)*dir>0&&(dir>0?t.x>footing[1]+20:t.x<footing[0]-20));
+   if(targetFloor){I.jump=1;return}
+   I.r=I.l=0;
+ }
+}
 if(a.cd>0)a.cd--;
 else if(ad<ar&&Math.abs(dy)<55&&p.on){const r=rnd();if(dy<-35)I.u=1;if(r<.55)I.atk=1;else if(r<(st.smp||.88)&&t.pct>(st.sm||40))I.sm=1;else if(r<.9)I.s2=1;else I.guard=1;a.cd=16+(rnd()*28|0);if(st.ret)a.ret=st.ret}
 else if(!p.on&&ad<70&&Math.abs(dy)<60&&rnd()<.1){I.atk=1;if(dy<-30)I.u=1;else if(dy>30)I.d=1;a.cd=20}
@@ -733,18 +802,45 @@ cx.fillStyle=PC[p.i];cx.beginPath();const hy=p.y-(fl?92:84)*s;cx.moveTo(p.x-7,hy
 cx.font='bold 11px system-ui';cx.textAlign='center';cx.fillText((p.i===MYI?'YOU':'P'+(p.i+1)),p.x,hy-15)}
 function rr(x,y,w,h){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,8):cx.rect(x,y,w,h)}
 
-function gimOff(j){const g=GT;
- if(si===0){const w=Math.sin(g*.016)*48;return[0,j===0?w:j===2?-w:0,1,1]}
- if(si===1){const sx=[-35,0,45][j],sy=[-25,0,30][j];if(j===1)return[0,0,1,1];
-  const ph=(g+(j===2?300:0))%600;let a=1,so=1;
-  if(ph<360){}else if(ph<420){a=(g>>2&1)?.35:1}else if(ph<540){a=.12;so=0}else if(ph<570){a=.12+(ph-540)/30*.5;so=0}else{a=.8+(ph-570)/30*.2}
-  return[sx,sy,a,so]}
- const w=Math.sin(g*.013)*120;return[j===0?w:j===2?-w:0,0,1,1]}
+function gimOff(spec){
+ const g=GT,motion=spec[4];
+ switch(motion){
+ case 'lift-up':return[0,Math.sin(g*.016)*28,1,true];
+ case 'lift-down':return[0,-Math.sin(g*.016)*24,1,true];
+ case 'grave-0':
+ case 'grave-1':
+ case 'grave-2':{
+   const {phase,solid}=graveTiming(spec,g);
+   if(phase===null||phase>=graveSolidReturn)return[0,0,1,true];
+   if(solid){
+     // Ease rather than blink: the surface remains solid throughout the warning.
+     const z=phase/graveWarning;
+     return[0,0,1-.92*(z*z*(3-2*z)),true];
+   }
+   if(phase<graveWarning+graveHidden)return[0,0,0,false];
+   const z=(phase-graveWarning-graveHidden)/graveReform;
+   return[0,0,.96*(z*z*(3-2*z)),false];
+ }
+ case 'shuttle-low':return[Math.sin(g*.013)*154,0,1,true];
+ case 'shuttle-high':return[-Math.sin(g*.013)*150,0,1,true];
+ default:return[0,0,1,true];
+ }
+}
 function gimUpd(){GT++;if(!PLAT.length||!S.pl)return;
- for(let j=0;j<3;j++){const q=PLAT[j+1],b=S.pl[j];if(!q||!b)continue;const o=gimOff(j),px=q.cx==null?o[0]:q.cx;
-  q[0]=b[0]+o[0];q[1]=b[1]+o[0];q[2]=b[2]+o[1];q[3]=0;q.ha=o[2];q.sol=o[3];
-  for(const p of PL)if(p.pq===q&&p.on&&o[3]&&al(p)){p.x+=o[0]-px;p.y=q[2]}
-  q.cx=o[0];q.cy=o[1]}}
+ const groundCount=S.ground.length;
+ for(let j=0;j<PLAT.length;j++){
+  const q=PLAT[j],b=j<groundCount?S.ground[j]:S.pl[j-groundCount];
+  const o=gimOff(b),px=q.cx==null?o[0]:q.cx;
+  q[0]=b[0]+o[0];q[1]=b[1]+o[0];q[2]=b[2]+o[1];q[3]=Number(j<groundCount);q.ha=o[2];q.sol=o[3];
+  for(const p of PL){
+   if(p.pq===q&&p.on&&al(p)){
+     if(q.sol){p.x+=o[0]-px;p.y=q[2]}else{p.on=false;p.pq=null}
+   }
+   if(!q.sol&&p.hang>0&&p.ledge>=0&&(p.ledge>>1)===j&&j<groundCount){leave(p);p.gcd=15}
+  }
+  q.cx=o[0];q.cy=o[1];
+ }
+}
 function drawArt(sc,sh){const A=S.art,fr=A.far;
 cx.setTransform(DPR,0,0,DPR,0,0);
 if(fr.complete&&fr.width){const iw=fr.width,ih=fr.height,fs=Math.max(W*1.25/iw,H*1.25/ih);
@@ -756,7 +852,16 @@ const m=A.mid;
 if(m.complete&&m.width){const mw=A.mw,mh=mw*m.height/m.width,pitch=mw-A.ov,hw=W/cam.sc/2,ox=cam.x*(1-A.pf),y=S.fl[2]+16+(cam.y-430)*(1-A.pf)-A.mb*mh;
 const k0=Math.floor((cam.x-hw-ox)/pitch)-1,k1=Math.ceil((cam.x+hw-ox)/pitch)+1;
 for(let k=k0;k<=k1;k++)cx.drawImage(m,ox+k*pitch-mw/2,y,mw,mh)}
-A.plats.forEach((p,k)=>{if(!p.i.complete)return;const q=k>0&&PLAT[k];if(q&&q.cx!=null){cx.globalAlpha=q.ha;cx.drawImage(p.i,p.x+q.cx,p.y+q.cy,p.w,p.h);cx.globalAlpha=1}else cx.drawImage(p.i,p.x,p.y,p.w,p.h)})}
+for(let j=0;j<S.ground.length;j++)drawStagePlatform(A.plats[0],PLAT[j],true);
+for(let j=0;j<S.pl.length;j++)drawStagePlatform(A.plats[S.pl[j][3]],PLAT[S.ground.length+j]);
+}
+function drawStagePlatform(p,q,terrain=false){
+ if(!p.i.complete||!p.i.width||!q)return;
+ const [left,right,y]=p.deck,sx=(q[1]-q[0])/(right-left),sy=terrain?Math.max(.59,Math.sqrt(sx)) : 1;
+ cx.globalAlpha=q.ha??1;
+ cx.drawImage(p.i,q[0]+(p.x-left)*sx,q[2]+(p.y-y)*sy,p.w*sx,p.h*sy);
+ cx.globalAlpha=1;
+}
 function render(){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0b0820';cx.fillRect(0,0,cv.width,cv.height);
 const sc=cam.sc*DPR,sh=shake>.3?(rnd()-.5)*shake:0;
 cx.setTransform(sc,0,0,sc,DPR*W/2-cam.x*sc+sh,DPR*H/2-cam.y*sc+sh);

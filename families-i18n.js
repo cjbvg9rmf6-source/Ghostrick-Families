@@ -93,11 +93,11 @@ Safariのページメニューで「ツールバーを非表示」を選びま�
 スペクター|Specter|幽灵
 グール|Ghoul|食尸鬼
 月夜の洋館|Moonlit Manor|月夜洋馆
-左右の足場が上下に動く|Side platforms move up and down.|两侧平台上下移动。
+段差のある2つの床。昇降台から上階へ|Two floors at different heights; lifts lead to the upper hall.|两块高低不同的地面，可搭升降台登上大厅。
 黄昏の墓地|Twilight Graveyard|黄昏墓地
-足場が左右で高さ違い・交互に消える|Uneven side platforms take turns disappearing.|两侧平台高低不同，并交替消失。
+上も下も、2つずつ薄れて消える。足場は必ず残る|Upper and lower platforms fade away in pairs, leaving safe footing.|上下平台两两淡出，但始终有立足点。
 雲上の遊園地|Cloudtop Carnival|云端游乐园
-左右の足場が横にスライド|Side platforms slide horizontally.|两侧平台横向滑动。
+広い谷間をゴンドラ2台で渡る|Cross the wide gap using two moving gondolas.|利用两座移动吊舱穿越宽阔的间隙。
 スターショット|Star Shot|星光射击
 ブルームダッシュ|Broom Dash|扫帚冲刺
 メガスター|Mega Star|巨星
