@@ -64,8 +64,9 @@
         socket.addEventListener('close',()=>{
           if(closed)return;
           if(!ready){fail('中継サーバーとの接続が切れました');return}
-          const previousHost=peers.find(p=>p.presence?.h===1);
-          if(!host&&previousHost)emitRoster([previousHost]);
+          // Transport loss cannot prove that the remote host left.
+          // Server roster/ended messages are the only authority for host departure.
+          closed=true;
           for(const fn of errorsListeners)fn({code:localized(closeMessage||'中継サーバーとの接続が切れました')});
         });
       });
