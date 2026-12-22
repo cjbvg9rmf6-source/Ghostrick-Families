@@ -213,7 +213,7 @@ const CH=[
 const ST=[
 {n:'月夜の洋館',g:'高さをずらした足場が、重ならずに上下する',ground:[[350,825,535,0,'manor-left-floor'],[925,1435,565,0,'manor-right-floor']],spawn:[[0,520],[1,1265],[0,715],[1,1045]],home:0,pl:[[445,630,398,1,'manor-left-lift'],[659,863,306,2,'manor-left-high'],[907,1111,341,2,'manor-right-high'],[1145,1330,418,3,'manor-right-lift']]},
 {n:'黄昏の墓地',g:'上も下も、2つずつ薄れて消える。足場は必ず残る',ground:[[352,655,535,0,'grave-0'],[749,1033,575,0,'grave-1'],[1127,1422,526,0,'grave-2']],spawn:[[0,500],[2,1274],[1,818],[1,964]],home:1,pl:[[425,681,365,1,'grave-1'],[748,1026,456,2,'grave-2'],[1100,1356,342,3,'grave-0'],[484,645,248,1,'grave-3'],[1135,1296,225,3,'grave-3']]},
-{n:'雲上の遊園地',g:'ゴンドラで谷を渡り、両端の高台へ',ground:[[424,738,560,0],[937,1315,518,0]],spawn:[[0,517],[1,1213],[0,665],[1,1022]],home:1,pl:[[587,867,459,1,'shuttle-low'],[931,1211,383,2,'shuttle-high'],[447,627,349,1,'carnival-perch'],[1197,1377,275,3,'carnival-perch']]}];
+{n:'雲上の遊園地',g:'動き続ける足場で戦え！',ground:[[690,1010,421,0,'wheel-lift']],spawn:[[0,720],[0,974],[0,808],[0,903]],home:0,pl:[...Array.from({length:12},(_,i)=>[775,925,384,0,'wheel-car-'+i]),...Array.from({length:12},(_,i)=>[786,914,604,0,'wheel-mouth-'+i])]}];
 const AT={a:{su:3,ac:4,en:9,dmg:3,b:2.8,g:.028,ang:[1,-.3],bx:[10,-42,44,34]},
 s1:{su:8,ac:0,en:14},
 ut:{su:5,ac:6,en:12,dmg:5,b:4,g:.045,ang:[.2,-1],bx:[-30,-94,60,70],sym:1},
@@ -244,7 +244,7 @@ const ld=s=>{const i=new Image();i.src=s;return i},bgs=IMG.b.map(ld),PI=IMG.p.ma
 const SZ=[1,.8,1.5,1.1,3,1.1,1.1],TH0=[82,76,78,74,100,88,72],TH=TH0.map((h,i)=>h*SZ[i]),ZS=p=>SZ[p.ci]||1,WM=[1,.9,1.1,1.04,1,1.04,1.04];
 SPR.forEach(d=>{for(const k in d){if(k==='x')for(const j in d.x)d.x[j].forEach(f=>f.i=ld(f.u));else if(k!=='xk')d[k].forEach(f=>f.i=ld(f.u))}});
 const FXI={};for(const k in FXD)FXI[k]=FXD[k].map(f=>({...f,i:ld(f.u)}));
-STG.forEach((a,i)=>{const t=ST[i];t.fl=[t.ground[0][0],t.ground.at(-1)[1],t.ground[t.home][2]];t.blast={left:-260,right:2034,top:-460,bottom:1040};t.art={far:ld(a.far),mid:ld(a.mid),mb:a.mb,mw:a.mw,ov:a.ov,pf:a.pf,plats:a.plats.map((p,k)=>({...p,deck:k?a.pl[k-1]:a.fl,i:ld(p.u)}))}});
+STG.forEach((a,i)=>{const t=ST[i];t.fl=[t.ground[0][0],t.ground.at(-1)[1],t.ground[t.home][2]];t.blast={left:-260,right:2034,top:-460,bottom:i===2?1320:1040};t.art={far:ld(a.far),mid:ld(a.mid),mb:a.mb,mw:a.mw,ov:a.ov,pf:a.pf,plats:a.plats.map((p,k)=>({...p,deck:k?a.pl[k-1]:a.fl,i:ld(p.u)}))}});
 const fv=(n,p)=>FXI['c'+p.ci+'_'+n]?'c'+p.ci+'_'+n:n;
 const HS=['pink','ice_blue','red','orange','light_violet','blue','purple'];
 const AK={a:'g',ft:'g',ut:'g',dt:'g',na:'a',fa:'a',ba:'a',ua:'a',da:'a'};
@@ -460,7 +460,7 @@ PR=[];ZN=[];RP=[];respawnSeen=-Infinity;EF=[];PT=[];LT=[];ZOOM={t:0};FZ=0;CD=160
 state='play';$('res').classList.remove('on');ui();BGM.start(si)}
 function spark(x,y,col,n=10){for(let i=0;i<n;i++){const a=rnd()*6.28,s=1+rnd()*5;PT.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:18+rnd()*12,col})}}
 function leave(p){if(p.ledge>=0){if(LED[p.ledge]===p)LED[p.ledge]=null;p.ledge=-1}p.hang=0}
-function resp(p,x,y,born){SFX.p('resp');p.fl=0;p.fu=false;RP.push({x,y,t:170,o:p,born});p.x=x;p.y=y-75;p.vx=p.vy=0;p.pct=0;p.inv=170;p.hs=0;p.jc=p.ch.aj??1;p.on=false;p.pq=null;p.f=1;p.dash=0;p.at=null;p.rsp=60}
+function resp(p,x,y,born){p.wheelRide=null;SFX.p('resp');p.fl=0;p.fu=false;RP.push({x,y,t:170,o:p,born});p.x=x;p.y=y-75;p.vx=p.vy=0;p.pct=0;p.inv=170;p.hs=0;p.jc=p.ch.aj??1;p.on=false;p.pq=null;p.f=1;p.dash=0;p.at=null;p.rsp=60}
 function respawnGroup(players){
  if(!players.length)return;
  const center=(S.fl[0]+S.fl[1])/2,y=S.ground[S.home][2]-325,born=GT;
@@ -522,7 +522,27 @@ if(t>=d.su&&t<d.su+d.ac&&!d.proj){const z=ZS(p),b=d.bx.map(q=>q*z),rx=d.sym?p.x+
 for(const v of PL)if(v!==p&&al(v)&&!p.hit.includes(v)&&v.x+15*ZS(v)>rx&&v.x-15*ZS(v)<rx+b[2]&&v.y>ry&&v.y-50*ZS(v)<ry+b[3]){p.hit.push(v);
 const ok=k==='gb'?throwP(p,v):hitP(p,v,k,d,d.rev?-f:d.sym?(v.x>=p.x?1:-1):f);if(ok&&d.drain){p.pct=Math.max(0,p.pct-12);spark(p.x,p.y-30,'#ff2a55',10)}}}}
 if(t>=d.su+d.ac+d.en)p.at=null}
-function upd(p,recover){if(p.out)return;
+function wheelCanBoard(p){return Math.max(TH[p.ci]||82,92*ZS(p))<=96;}
+function wheelTransfer(p,I){
+ const q=p.pq;
+ if(p.hs>0||p.at||p.hang||p.dash||p.dg>0){p.wheelRide=null;return false;}
+ if(!p.wheelRide&&p.on){
+  const mid=(q?.[0]+q?.[1])/2;
+  if(q?.wheel!=null&&I.d&&!p.pdn&&!I.guard&&wheelCanBoard(p)&&Math.abs(p.x-mid)<54)
+   p.wheelRide={from:q,to:PLAT.find(f=>f.mouth===q.wheel),d:0,offset:p.x-mid};
+  else if(q?.mouth!=null&&I.jump)
+   p.wheelRide={from:q,to:PLAT.find(f=>f.wheel===q.mouth),d:0,offset:p.x-mid};
+ }
+ const r=p.wheelRide;if(!r?.to)return false;
+ const a=Math.min(1,++r.d/11),ease=a*a*(3-2*a);
+ p.x=(r.to[0]+r.to[1])/2+r.offset*(1-ease*.75);
+ p.y=r.from[2]+(r.to[2]-r.from[2])*ease;
+ p.vx=p.vy=0;p.pdn=!!I.d;p.pg=!!I.guard;p.pdir=0;
+ p.on=a===1;p.pl=0;
+ if(a===1){p.pq=r.to;p.wheelRide=null;p.jc=p.ch.aj??1;SFX.p(I.jump?'jump':'land');}
+ return true;
+}
+function upd(p,recover){if(p.out){p.wheelRide=null;return;}
 if(p.dead>0){if(--p.dead===0&&p.st>0)recover.push(p);return}
 const c=p.ch,I=p.in,fl=S.fl;
 if(p.inv>0)p.inv--;if(p.dcd>0)p.dcd--;if(p.gcd>0)p.gcd--;if(p.drop>0)p.drop--;if(p.gl>0)p.gl--;if(p.arm>0)p.arm--;if(p.lbl&&p.lbl.t>0)p.lbl.t--;if(p.dj>0)p.dj--;if(p.fl>0&&(p.hs>0||p.on||p.dash>0||p.hang>0||p.dg>0||p.cl>0))p.fl=0;if(p.rl>0)p.rl--;if(p.rsp>0)p.rsp--;if(p.sbk>0)p.sbk--;if(p.thT>0)p.thT--;if(p.hd>0)p.hd--;if(p.cl>0)p.cl--;if(p.slip>0){p.slip--;if(p.slip%7===0)spark(p.x,p.y-4,'#bfeaff',2)}
@@ -533,6 +553,7 @@ else if(I.guard){p.x=lx+ox*95;p.y=ly;leave(p);p.on=true;p.pq=e.floor;p.pl=1;p.in
 else if(I.atk||I.sm||I.s1||I.s2||(p.hang<200&&(ox<0?I.l:I.r))){p.x=lx+ox*26;p.y=ly;leave(p);p.on=true;p.pq=e.floor;p.pl=1;p.inv=40;p.gcd=20;p.jc=p.ch.aj??1;p.f=ox;p.cl=18;p.clK=0;if(I.atk||I.sm)beg(p,'ft')}
 else if(I.d||p.hang<=0){leave(p);p.gcd=45;p.vy=1}
 return}}
+if(S===ST[2]&&wheelTransfer(p,I))return;
 const gr=p.on,dir=(I.r?1:0)-(I.l?1:0);
 if(p.hs>0){p.hs--;p.vx*=.986;p.vy+=.46;p.guard=false;
 if(p.hs>6&&p.stunT<=0&&Math.hypot(p.vx,p.vy)>3){p.vx+=((I.r?1:0)-(I.l?1:0))*.13;p.vy+=((I.d?1:0)-(I.u?1:0))*.1}}
@@ -574,7 +595,7 @@ const {floor,x:lx,y:ly,inward:ox}=terrainEdge(s),outside=(lx-p.x)*ox;
 if(floor.sol&&!LED[s]&&outside>=0&&outside<72&&p.y>ly-12&&p.y<ly+110){p.hang=240;SFX.p('ledge');p.ledge=s;LED[s]=p;p.x=lx-ox*16;p.y=ly+44;p.vx=p.vy=0;p.f=ox;p.jc=p.ch.aj??1;p.da=false;p.s2u=false;p.ad=false;p.fu=false;p.fl=0;p.dash=0;spark(p.x,p.y,'#fff',6);return}}
 p.pdir=dir;p.pdn=!!I.d;p.pg=!!I.guard;
 const oy=p.y;p.x+=p.vx;p.y+=p.vy;p.on=false;p.pl=0;
-if(p.vy>=0)for(const q of PLAT.concat(RP.filter(r=>r.o===p).map(r=>[r.x-70,r.x+70,r.y,0])))if(p.x>q[0]-6&&p.x<q[1]+6&&oy<=q[2]+.5&&p.y>=q[2]&&(p.drop<=0||q[3])&&q.sol!==false){p.pq=q;p.y=q[2];p.jc=p.ch.aj??1;p.da=false;p.s2u=false;p.ad=false;p.fu=false;p.fl=0;
+if(p.vy>=0)for(const q of PLAT.concat(RP.filter(r=>r.o===p).map(r=>[r.x-70,r.x+70,r.y,0])))if(p.x>q[0]-6&&p.x<q[1]+6&&oy<=q[2]+.5&&p.y>=q[2]&&(p.drop<=0||q[3])&&q.sol!==false&&(q.mouth==null||(gr&&p.pq===q&&wheelCanBoard(p)))){p.pq=q;p.y=q[2];p.jc=p.ch.aj??1;p.da=false;p.s2u=false;p.ad=false;p.fu=false;p.fl=0;
 if(p.hs>0&&p.vy>8){p.vy*=-.35;p.hs=Math.min(p.hs,10);shake=Math.max(shake,2)}else{if(p.vy>5){fx('dust',p.x,p.y,56,18,'b');SFX.p('land')}p.vy=0;p.on=true;p.pl=q[3]}break}
 if(crossedBlastLine(p,S.blast))ko(p)}
 function crossedBlastLine(p,b){return p.x<b.left||p.x>b.right||p.y<b.top||p.y>b.bottom}
@@ -700,12 +721,36 @@ if(NET.host&&frame%NET.sr===0)netSend();
 camUpd()}
 function camUpd(reset=false){
  const fighters=PL.filter(al),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+ if(S===ST[2]){
+  // Keep the left/right rails in frame; widen only if fighters no longer fit vertically.
+  const base=W/(2*(WHEEL.rx+85)),lower=WHEEL.y-365,upper=WHEEL.y+560;
+  let hi=Infinity,lo=-Infinity;
+  for(const p of fighters){
+   const y=p.y,ph=Math.max(TH[p.ci]||82,92*ZS(p));
+   hi=Math.min(hi,y-ph+Math.min(0,(p.vy||0)*4));lo=Math.max(lo,y+16+Math.max(0,(p.vy||0)*4));
+  }
+  const span=fighters.length?Math.max(1,lo-hi):1;
+  const wanted=cl(H*.73/span,base*.52,base);
+  const eased=reset?wanted:cam.sc+(wanted-cam.sc)*.15;
+  // Ease normal movement/zoom, but catch a fast split before a fighter leaves the screen.
+  const safe=cl(H*.96/span,base*.52,base);
+  const scale=Math.min(cl(eased,base*.52,base),safe);
+  const half=H/(2*scale),topBand=H*.14/scale,bottomBand=H*.13/scale;
+  const wantUp=hi+half-topBand,wantDown=lo-half+bottomBand;
+  const ideal=wantUp<wantDown?(wantUp+wantDown)/2:cl(WHEEL.y,wantDown,wantUp);
+  const target=cl(ideal,lower,upper),center=reset?target:cam.y+(target-cam.y)*.15;
+  const safeLow=Math.max(lower,lo-half),safeHigh=Math.min(upper,hi+half);
+  cam.x=WHEEL.x;cam.y=safeLow<=safeHigh?cl(center,safeLow,safeHigh):cl(center,lower,upper);cam.sc=scale;
+  return;
+ }
  const bounds=S.blast,stageMid=(S.fl[0]+S.fl[1])/2;
  const tuning=window.FamiliesCameraTuning;
  const pad=cl(tuning.edgePadding,0,.22),usable=1-pad*2;
  const baseScale=Math.min(W/1300,H/731.25);
  const minScale=baseScale*tuning.minZoom,maxScale=baseScale*tuning.maxZoom;
- const lx=S.fl[0]-105,rx=S.fl[1]+105,top=110,bottom=S.fl[2]+70;
+ const carnival=S===ST[2];
+ const lx=carnival?WHEEL.x-WHEEL.rx-105:S.fl[0]-105,rx=carnival?WHEEL.x+WHEEL.rx+105:S.fl[1]+105;
+ const top=110,bottom=carnival?WHEEL.y+WHEEL.ry+100:S.fl[2]+70;
  const ahead=[];
  let sx=0,sy=0,left=Infinity,right=-Infinity,hi=Infinity,lo=-Infinity;
  function include(x,y,hw,h){
@@ -727,8 +772,10 @@ function camUpd(reset=false){
   const py=cl(p.y+(p.vy||0)*lead,bounds.top,bounds.bottom);
   ahead.push([px,py,hw,h]);
  }
- const tx=cl(fighters.length?sx/fighters.length:stageMid,lx,rx);
- const ty=cl(fighters.length?sy/fighters.length:430,top,bottom);
+ const focusX=fighters.length?sx/fighters.length:stageMid,focusY=fighters.length?sy/fighters.length:430;
+ if(carnival)include(WHEEL.x,WHEEL.y+WHEEL.ry+26,WHEEL.rx+57,WHEEL.ry*2+126);
+ const tx=cl(carnival?WHEEL.x*.74+focusX*.26:focusX,lx,rx);
+ const ty=cl(carnival?WHEEL.y*.74+focusY*.26:focusY,top,bottom);
  const imageScaleAt=(x,y,fraction)=>left===Infinity?baseScale:Math.min(
    W*fraction/(2*Math.max(1,x-left,right-x)),
    H*fraction/(2*Math.max(1,y-hi,lo-y)));
@@ -906,7 +953,16 @@ cx.fillStyle=PC[p.i];cx.beginPath();const hy=p.y-(fl?92:84)*s;cx.moveTo(p.x-7,hy
 cx.font='bold 11px system-ui';cx.textAlign='center';cx.fillText((p.i===MYI?'YOU':'P'+(p.i+1)),p.x,hy-15)}
 function rr(x,y,w,h){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,8):cx.rect(x,y,w,h)}
 
+const WHEEL={x:850,y:374,rx:580,ry:580,rate:Math.PI*2/1080,count:12};
+function wheelAngle(i,g=GT){return -Math.PI/2+i*Math.PI*2/WHEEL.count+g*WHEEL.rate;}
 function gimOff(spec){
+ const wheelTag=spec?.[4];
+ if(wheelTag?.startsWith('wheel-car-')||wheelTag?.startsWith('wheel-mouth-')){
+  const a=wheelAngle(Number(wheelTag.split('-').at(-1)));
+  return [Math.cos(a)*WHEEL.rx,Math.sin(a)*WHEEL.ry,1,true];
+ }
+ if(wheelTag==='wheel-lift')return[0,Math.sin(GT*.012)*64,1,true];
+
  const g=GT,motion=spec[4];
  switch(motion){
  case 'manor-left-floor':return[0,Math.sin(g*.015)*14,1,true];
@@ -942,7 +998,8 @@ function gimUpd(){GT++;if(!PLAT.length||!S.pl)return;
   const o=gimOff(b),px=q.cx==null?o[0]:q.cx;
   q[0]=b[0]+o[0];q[1]=b[1]+o[0];q[2]=b[2]+o[1];q[3]=Number(j<groundCount);q.ha=o[2];q.sol=o[3];
   for(const p of PL){
-   if(p.pq===q&&p.on&&al(p)){
+   // The room guest draws the host snapshot. Its local platform reference is only the spawn platform.
+   if((!NET.client||si!==2)&&p.pq===q&&p.on&&al(p)){
      if(q.sol){p.x+=o[0]-px;p.y=q[2]}else{p.on=false;p.pq=null}
    }
    if(!NET.client&&p.hang>0&&p.ledge>=0&&(p.ledge>>1)===j&&j<groundCount){
@@ -950,8 +1007,57 @@ function gimUpd(){GT++;if(!PLAT.length||!S.pl)return;
      else{const right=Boolean(p.ledge&1);p.x=q[Number(right)]+(right?16:-16);p.y=q[2]+44;}
    }
   }
-  q.cx=o[0];q.cy=o[1];q.perch=b[4]==='grave-3'||b[4]==='carnival-perch';
+  q.cx=o[0];q.cy=o[1];q.perch=b[4]==='grave-3'||b[4]==='carnival-perch';q.wheel=b[4]?.startsWith('wheel-car-')?Number(b[4].slice(10)):null;q.mouth=b[4]?.startsWith('wheel-mouth-')?Number(b[4].slice(12)):null;
  }
+}
+function drawFerrisWheel(){
+ // Ring and supports are scenery. PLAT contains only the gondola decks and center elevator.
+ const {x,y,rx,ry,count}=WHEEL;
+ cx.save();
+ cx.beginPath();cx.moveTo(x-160,y+505);cx.lineTo(x,y+7);cx.lineTo(x+160,y+505);
+ cx.lineJoin='round';cx.strokeStyle='#231739';cx.lineWidth=22;cx.stroke();
+ cx.strokeStyle='#9d70aa';cx.lineWidth=4;cx.stroke();
+ for(const [inset,color,width] of [[0,'#251c3c',15],[0,'#e5a76d',5],[17,'#7a527b',3]]){
+  cx.beginPath();cx.ellipse(x,y,rx-inset,ry-inset,0,0,Math.PI*2);cx.strokeStyle=color;cx.lineWidth=width;cx.stroke();
+ }
+ const hue=['#c67a8e','#ac82c7','#70a8db','#d6a672'];
+ for(let i=0;i<count;i++){
+  const a=wheelAngle(i),u=x+Math.cos(a)*rx,v=y+Math.sin(a)*ry;
+  cx.beginPath();cx.moveTo(x,y);cx.lineTo(u,v);cx.strokeStyle='#f0b4a366';cx.lineWidth=3;cx.stroke();
+  cx.beginPath();cx.arc(u,v,5,0,Math.PI*2);cx.fillStyle=hue[i%hue.length];cx.fill();
+ }
+ cx.beginPath();cx.arc(x,y,19,0,Math.PI*2);cx.fillStyle='#57375e';cx.fill();cx.strokeStyle='#f4c38f';cx.lineWidth=3;cx.stroke();
+ cx.beginPath();cx.arc(x,y,7,0,Math.PI*2);cx.fillStyle='#ffd296';cx.fill();
+ cx.restore();
+}
+function drawWheelCar(q){
+ const m=(q[0]+q[1])/2,y=q[2];
+ const [skin,shadow]=[['#ff973e','#a84129'],['#ffb14c','#b34c21'],['#fc8b50','#902f46'],['#fca534','#a34322']][q.wheel%4];
+ cx.save();cx.translate(m,y);cx.lineJoin='round';
+ // The pumpkin shell forms the roof itself at y=0. Its larger cabin extends down, not into the riding area.
+ const shell=new Path2D('M-75 0 H75 Q80 8 70 22 C114 16 138 64 132 121 C140 172 111 218 76 227 C56 247 23 241 0 238 C-23 241 -56 247 -76 227 C-111 218 -140 172 -132 121 C-138 64 -114 16 -70 22 Q-80 8 -75 0 Z');
+ const rind=cx.createLinearGradient(-25,7,25,194);
+ rind.addColorStop(0,'#ffcf76');rind.addColorStop(.43,skin);rind.addColorStop(1,shadow);
+ cx.fillStyle=rind;cx.fill(shell);cx.strokeStyle='#392030';cx.lineWidth=5;cx.stroke(shell);
+ for(const k of [-1,1]){
+  cx.beginPath();cx.moveTo(k*67,22);cx.bezierCurveTo(k*103,46,k*99,148,k*65,179);cx.strokeStyle='#8f3e2b';cx.lineWidth=4.5;cx.stroke();
+  cx.beginPath();cx.moveTo(k*38,13);cx.bezierCurveTo(k*78,54,k*69,157,k*34,191);cx.strokeStyle='#ffd28090';cx.lineWidth=3.2;cx.stroke();
+ }
+ // An open grin, with no surface or jaw collision outside the inset flat floor.
+ const dark=cx.createLinearGradient(0,112,0,222);
+ dark.addColorStop(0,'#35142d');dark.addColorStop(.67,'#5d233b');dark.addColorStop(1,'#b85837');
+ const flame=cx.createLinearGradient(0,44,0,101);
+ flame.addColorStop(0,'#fff8b9');flame.addColorStop(1,'#ffab47');
+ for(const p of [new Path2D('M-64 39 L-24 95 L-100 94 Z'),new Path2D('M64 39 L100 94 L24 95 Z'),new Path2D('M0 74 L13 101 H-13 Z')]){
+  cx.fillStyle=flame;cx.fill(p);cx.strokeStyle='#772833';cx.lineWidth=5;cx.stroke(p);
+ }
+ const grin=new Path2D('M-104 106 Q-89 114 -65 115 L-62 132 L-44 132 L-42 112 H42 L44 132 H62 L65 115 Q89 114 104 106 Q99 191 64 220 H-64 Q-99 191 -104 106 Z');
+ cx.fillStyle=dark;cx.fill(grin);cx.strokeStyle='#703037';cx.lineWidth=5;cx.stroke(grin);
+ cx.beginPath();cx.moveTo(-63,220);cx.lineTo(63,220);cx.strokeStyle='#ffbd70';cx.lineWidth=4;cx.stroke();
+ cx.beginPath();cx.moveTo(-53,225);cx.lineTo(53,225);cx.strokeStyle='#612e39';cx.lineWidth=3;cx.stroke();
+ // Leaf embossing reads as a green crown without adding an obstruction above the roof.
+ for(const k of [-1,1]){cx.beginPath();cx.moveTo(0,18);cx.quadraticCurveTo(k*17,5,k*40,8);cx.quadraticCurveTo(k*23,23,0,18);cx.fillStyle='#718b4a';cx.fill();cx.strokeStyle='#67583b';cx.lineWidth=1.7;cx.stroke();}
+ cx.restore();
 }
 function drawArt(sc,sh){const A=S.art,fr=A.far;
 cx.setTransform(DPR,0,0,DPR,0,0);
@@ -964,8 +1070,14 @@ const m=A.mid;
 if(m.complete&&m.width){const mw=A.mw,mh=mw*m.height/m.width,pitch=mw-A.ov,hw=W/cam.sc/2,ox=cam.x*(1-A.pf),y=S.fl[2]+16+(cam.y-430)*(1-A.pf)-A.mb*mh;
 const k0=Math.floor((cam.x-hw-ox)/pitch)-1,k1=Math.ceil((cam.x+hw-ox)/pitch)+1;
 for(let k=k0;k<=k1;k++)cx.drawImage(m,ox+k*pitch-mw/2,y,mw,mh)}
+if(S===ST[2])drawFerrisWheel();
 for(let j=0;j<S.ground.length;j++)drawStagePlatform(A.plats[0],PLAT[j],true);
-for(let j=0;j<S.pl.length;j++)drawStagePlatform(A.plats[S.pl[j][3]],PLAT[S.ground.length+j]);
+for(let j=0;j<S.pl.length;j++){
+ const q=PLAT[S.ground.length+j];
+ if(q.mouth!=null)continue;
+ if(q.wheel!==null&&q.wheel!==undefined)drawWheelCar(q);
+ else drawStagePlatform(A.plats[S.pl[j][3]],q);
+}
 }
 function drawStagePlatform(p,q,terrain=false){
  if(!p.i.complete||!p.i.width||!q)return;

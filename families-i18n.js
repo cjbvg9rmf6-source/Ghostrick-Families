@@ -97,7 +97,7 @@ Safariのページメニューで「ツールバーを非表示」を選びま�
 黄昏の墓地|Twilight Graveyard|黄昏墓地
 上も下も、2つずつ薄れて消える。足場は必ず残る|Upper and lower platforms fade away in pairs, leaving safe footing.|上下平台两两淡出，但始终有立足点。
 雲上の遊園地|Cloudtop Carnival|云端游乐园
-ゴンドラで谷を渡り、両端の高台へ|Ride the gondolas across the gap to high ledges on each side.|乘吊舱越过山谷，登上两侧高台。
+動き続ける足場で戦え！|Fight on platforms that never stop!|在不停移动的立足点上战斗！
 スターショット|Star Shot|星光射击
 ブルームダッシュ|Broom Dash|扫帚冲刺
 メガスター|Mega Star|巨星
