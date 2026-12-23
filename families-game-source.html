@@ -455,7 +455,7 @@ PL.forEach((p,i)=>{p.pad=i;if(i>0&&gps[i])p.human=true;p.jc=p.ch.aj??1;const [fl
 PLAT=[...S.ground,...S.pl].map(([x0,x1,y],j)=>[x0,x1,y,Number(j<S.ground.length)]);
 LED=Array(S.ground.length*2).fill(null);
 PL.forEach((p,i)=>p.pq=PLAT[S.spawn[i][0]]);
-GT=-1;MT=0;gimUpd();
+GT=-1;MT=0;NET.edgeHeld=[];gimUpd();
 PR=[];ZN=[];RP=[];respawnSeen=-Infinity;EF=[];PT=[];LT=[];ZOOM={t:0};FZ=0;CD=160;GO=0;endT=0;camUpd(true);
 state='play';$('res').classList.remove('on');ui();BGM.start(si)}
 function spark(x,y,col,n=10){for(let i=0;i<n;i++){const a=rnd()*6.28,s=1+rnd()*5;PT.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:18+rnd()*12,col})}}
@@ -700,6 +700,7 @@ function tick(){if(PAUSED&&!NET.on)return;if(NET.client){nclientTick();return}if
 if(FZ>0){FZ--;camUpd();if(NET.host&&frame%NET.sr===0)netSend();return}
 if(ZOOM.t>0)ZOOM.t--;if(CD>0){CD--;if(CD===120||CD===80||CD===40)SFX.p('cd');if(!CD){GO=45;SFX.p('go')}}if(GO>0)GO--;
 PL.forEach(p=>{if(p.net)p.in=netIn(p);else if(p.i===MYI&&!(AUTO&&!NET.on)){const g=padIn(0);p.in={l:HI.l||g.l,r:HI.r||g.r,d:HI.d||g.d,u:HI.u||g.u,guard:HI.guard||g.guard,smH:HP.sm||g.smH,jump:PR_.jump||g.jump,atk:PR_.atk||g.atk,s1:PR_.s1||g.s1,s2:PR_.s2||g.s2,sm:PR_.sm||g.sm,dash:PR_.dash||g.dash,grab:PR_.grab||g.grab,taunt:PR_.taunt||g.taunt}}else if(p.human&&!NET.on&&!(AUTO&&p.i===MYI))p.in=padIn(p.pad);else ai(p)});
+const inputEdge=netInputEdge();
 for(const k in PR_)delete PR_[k];
 gimUpd();if(CD<=0){const recover=[];PL.forEach(p=>upd(p,recover));respawnGroup(recover);}
 if(CD<=0&&state==='play'){MT++;if(MT===4200)SFX.p('alert');if(MT===4200)PL.forEach(p=>{p.lbl={t:110,s:'ヒートアップ！'}});if(MT>4200&&MT%15===0)PL.forEach(p=>{if(al(p))p.pct++})}
@@ -717,7 +718,7 @@ ZN=ZN.filter(z=>z.t>0||z.fx>0);for(const r of RP)r.t--;RP=RP.filter(r=>r.t>0);fo
 for(const q of PT){q.x+=q.vx;q.y+=q.vy;q.vx*=.93;q.vy*=.93;q.t--}PT=PT.filter(q=>q.t>0);
 for(const l of LT)l.t--;LT=LT.filter(l=>l.t>0);
 if(state==='play'&&CD<=0&&PL.filter(p=>!p.out).length<=1){state='end';syncMatchInput();BGM.stop();if(PAUSED)pause(false);$('pad').style.display='none';$('pzb').style.display='none';endT=0;PR=[];ZN=[];SFX.p('win')}
-if(NET.host&&frame%NET.sr===0)netSend();
+if(NET.host&&(frame%NET.sr===0||inputEdge))netSend();
 camUpd()}
 function camUpd(reset=false){
  const fighters=PL.filter(al),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -1123,7 +1124,7 @@ if(CD>0){const s=String(Math.ceil((CD-10)/50)||'GO!');cx.strokeText(s,W/2,H/2);c
 if(state==='end'&&endT<110){cx.strokeText('FINISH!',W/2,H/2);cx.fillText('FINISH!',W/2,H/2)}}
 
 // ================= ONLINE (room capability) =================
-const NET={on:false,host:false,client:false,rm:null,code:'',api:undefined,me:'',order:[],inp:{},peerIdx:{},pq:[],pid:0,sr:3,efq:[],unsub:[],lastH:-1,lastT:0,lastL:null};
+const NET={on:false,host:false,client:false,rm:null,code:'',api:undefined,me:'',order:[],inp:{},peerIdx:{},pq:[],pid:0,sr:3,efq:[],unsub:[],lastH:-1,lastT:0,lastL:null,edgeHeld:[]};
 const ATL=['','a','ut','dt','ft','na','fa','ba','ua','da','usm','dsm','gb','s1','s2','sm'];
 const FXN=['','ice_shard','c2_crescent_bats','c3_flying_talisman','c4_rocket_fist_trail','c5_homing_flame','c6_splitting_fireball'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1192,6 +1193,17 @@ function netCmdIn(m){const d=m.data||{};const hp=NET.order.find(p=>p.peer===m.pe
  else if(d.t==='end'&&NET.client){const w=PL[d.w];$('rt').textContent=w?(w.i===MYI?'YOU WIN!':`P${w.i+1} ${w.ch.n} の勝利`):'DRAW';$('ri').src=IMG.p[w?w.ci:0];$('res').classList.add('on');$('pad').style.display='none';syncMatchInput();BGM.stop()}}
 function netOnInp(m){if(!NET.host||!NET.on)return;const i=NET.peerIdx[m.peer];if(i==null)return;const d=m.data||{};const rec=NET.inp[m.peer]||(NET.inp[m.peer]={h:0,pm:0,last:0});rec.h=d.h|0;if(Array.isArray(d.q))for(const e of d.q)if(e[0]>rec.last){rec.pm|=e[1]|0;rec.last=e[0]}}
 function netIn(p){const rec=NET.inp[p.peer]||{h:0,pm:0},h=rec.h,pm=rec.pm;rec.pm=0;return{l:h&1,r:h&2,u:h&4,d:h&8,guard:h&16,smH:h&32,jump:pm&1,atk:pm&2,s1:pm&4,s2:pm&8,sm:pm&16,dash:pm&32,grab:pm&64,taunt:pm&128}}
+function netInputEdge(){
+ if(!NET.host||!NET.on||CD>0)return false;
+ let changed=false;
+ for(const p of PL){
+  if(!p.human&&!p.net)continue;
+  const a=p.in||{},held=(a.l?1:0)|(a.r?2:0)|(a.u?4:0)|(a.d?8:0)|(a.guard?16:0)|(a.smH?32:0);
+  if((NET.edgeHeld[p.i]??0)!==held||a.jump||a.atk||a.s1||a.s2||a.sm||a.dash||a.grab||a.taunt)changed=true;
+  NET.edgeHeld[p.i]=held;
+ }
+ return changed;
+}
 function netSnap(){return{gt:GT,cd:CD,go:GO,s:state==='end'?2:1,
 p:PL.map(p=>[+p.x.toFixed(1),+p.y.toFixed(1),+p.vx.toFixed(1),+p.vy.toFixed(1),p.f,p.pct,p.st,p.sh|0,p.on?1:0,Math.max(0,ATL.indexOf(p.at||'')),p.atT,p.chg,p.dash,p.dg,p.dgK,p.cl,p.clK,p.tn,p.thT,p.thK,p.hd,p.sbk,p.dj,p.rl,p.rsp,p.hs,p.hang>0?1:0,p.guard?1:0,p.gT,p.inv,p.stunT,p.out?1:0,p.dead,p.fl|0,p.lbl&&p.lbl.t>0?[p.lbl.t,p.lbl.s]:0]),
 r:PR.slice(0,14).map(o=>[Math.round(o.x),Math.round(o.y),+o.vx.toFixed(1),o.r,Math.max(0,FXN.indexOf(o.fxn||'')),o.fi||3,o.nf?1:0,o.o?o.o.i:0]),
