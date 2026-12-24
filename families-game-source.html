@@ -456,7 +456,7 @@ PLAT=[...S.ground,...S.pl].map(([x0,x1,y],j)=>[x0,x1,y,Number(j<S.ground.length)
 LED=Array(S.ground.length*2).fill(null);
 PL.forEach((p,i)=>p.pq=PLAT[S.spawn[i][0]]);
 GT=-1;MT=0;NET.edgeHeld=[];gimUpd();
-PR=[];ZN=[];RP=[];respawnSeen=-Infinity;EF=[];PT=[];LT=[];ZOOM={t:0};FZ=0;CD=160;GO=0;endT=0;camUpd(true);
+PR=[];ZN=[];RP=[];respawnSeen=-Infinity;EF=[];PT=[];LT=[];ZOOM={t:0};FZ=0;CD=160;GO=0;endT=0;guestEndWinner=null;camUpd(true);
 state='play';$('res').classList.remove('on');ui();BGM.start(si)}
 function spark(x,y,col,n=10){for(let i=0;i<n;i++){const a=rnd()*6.28,s=1+rnd()*5;PT.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:18+rnd()*12,col})}}
 function leave(p){if(p.ledge>=0){if(LED[p.ledge]===p)LED[p.ledge]=null;p.ledge=-1}p.hang=0}
@@ -1190,7 +1190,7 @@ function netCmdIn(m){const d=m.data||{};const hp=NET.order.find(p=>p.peer===m.pe
  if(d.t==='start'&&Array.isArray(d.l)){NETL=d.l.slice(0,4).map(e=>({c:Math.max(0,Math.min(6,e[0]|0)),peer:e[1]||'',human:!!e[1]}));
   si=Math.max(0,Math.min(2,d.si|0));NET.on=true;NET.client=!NET.host;NET.inp={};NET.pq=[];NET.peerIdx={};NETL.forEach((e,i)=>{if(e.peer)NET.peerIdx[e.peer]=i});
   MYI=Math.max(0,NETL.findIndex(e=>e.peer===NET.me));$('net').classList.remove('on');start();NETL=null;$('again').style.display=NET.host?'inline-block':'none'}
- else if(d.t==='end'&&NET.client){const w=PL[d.w];$('rt').textContent=w?(w.i===MYI?'YOU WIN!':`P${w.i+1} ${w.ch.n} の勝利`):'DRAW';$('ri').src=IMG.p[w?w.ci:0];$('res').classList.add('on');$('pad').style.display='none';syncMatchInput();BGM.stop()}}
+ else if(d.t==='end'&&NET.client&&state!=='sel'){beginGuestFinish();guestEndWinner=d.w|0;showGuestResultWhenReady()}}
 function netOnInp(m){if(!NET.host||!NET.on)return;const i=NET.peerIdx[m.peer];if(i==null)return;const d=m.data||{};const rec=NET.inp[m.peer]||(NET.inp[m.peer]={h:0,pm:0,last:0});rec.h=d.h|0;if(Array.isArray(d.q))for(const e of d.q)if(e[0]>rec.last){rec.pm|=e[1]|0;rec.last=e[0]}}
 function netIn(p){const rec=NET.inp[p.peer]||{h:0,pm:0},h=rec.h,pm=rec.pm;rec.pm=0;return{l:h&1,r:h&2,u:h&4,d:h&8,guard:h&16,smH:h&32,jump:pm&1,atk:pm&2,s1:pm&4,s2:pm&8,sm:pm&16,dash:pm&32,grab:pm&64,taunt:pm&128}}
 function netInputEdge(){
@@ -1210,6 +1210,21 @@ r:PR.slice(0,14).map(o=>[Math.round(o.x),Math.round(o.y),+o.vx.toFixed(1),o.r,Ma
 z:ZN.map(z=>[Math.round(z.x),Math.round(z.y),z.t,z.fx]),rp:RP.map(r=>[r.x,r.y,r.t,r.born,r.o?.i??-1]),l:LT.map(l=>[Math.round(l.x),Math.round(l.y),l.t,Math.max(0,PC.indexOf(l.col))]),
 e:NET.efq.splice(0,12),sq:SQ.splice(0,12),zm:[ZOOM.t,Math.round(ZOOM.x||0),Math.round(ZOOM.y||0),Math.round(ZOOM.vw||0)],sk:Math.round(shake),a:PL.map(p=>(NET.inp[p.peer]&&NET.inp[p.peer].last)||0)}}
 function netSend(){if(!NET.rm)return;try{let d=netSnap(),t=JSON.stringify(d);if(t.length>3800){delete d.e;t=JSON.stringify(d)}if(t.length>3800&&d.r){d.r=d.r.slice(0,6);t=JSON.stringify(d)}if(t.length<4000)NET.rm.emit('snap',d)}catch(e){}}
+// A guest sees the same frozen finish phase as the host, even if the
+// reliable result command arrives before a final snapshot.
+let guestEndWinner=null;
+function beginGuestFinish(){
+ if(state==='end'||state==='sel')return;
+ state='end';endT=0;syncMatchInput();BGM.stop();
+ $('pad').style.display='none';$('pzb').style.display='none';
+ NET.pq=[];PR=[];ZN=[];
+}
+function showGuestResultWhenReady(){
+ if(state!=='end'||guestEndWinner===null||endT<60||$('res').classList.contains('on'))return;
+ const w=PL[guestEndWinner];
+ $('rt').textContent=w?(w.i===MYI?'YOU WIN!':`P${w.i+1} ${w.ch.n} の勝利`):'DRAW';
+ $('ri').src=IMG.p[w?w.ci:0];$('res').classList.add('on');endT=110;syncMatchInput();
+}
 function netApply(d){if(!PL.length||!d||!Array.isArray(d.p))return;CD=d.cd|0;GO=d.go|0;if(d.gt!=null)GT=d.gt;
  d.p.forEach((a,i)=>{const p=PL[i];if(!p)return;let k=0;p.tx=a[k++];p.ty=a[k++];p.vx=a[k++];p.vy=a[k++];p.f=a[k++]>=0?1:-1;p.pct=a[k++];p.st=a[k++];p.sh=a[k++];p.on=!!a[k++];p.at=ATL[a[k++]]||null;p.atT=a[k++];p.chg=a[k++];p.dash=a[k++];p.dg=a[k++];p.dgK=a[k++];p.cl=a[k++];p.clK=a[k++];p.tn=a[k++];p.thT=a[k++];p.thK=a[k++];p.hd=a[k++];p.sbk=a[k++];p.dj=a[k++];p.rl=a[k++];p.rsp=a[k++];p.hs=a[k++];p.hang=a[k++];p.guard=!!a[k++];p.gT=a[k++];p.inv=a[k++];p.stunT=a[k++];p.out=!!a[k++];p.dead=a[k++];p.fl=a[k++]|0;const L=a[k];p.lbl=L?{t:L[0],s:String(L[1])}:null;
   if(!p.seen){p.x=p.tx;p.y=p.ty;p.seen=1}});
@@ -1223,15 +1238,15 @@ function netApply(d){if(!PL.length||!d||!Array.isArray(d.p))return;CD=d.cd|0;GO=
  for(const n of d.sq||[])SFX.p(n,1);
  for(const a of d.e||[])EF.push({n:a[0],x:a[1],y:a[2],sz:a[3],T:a[4],t:0,an:a[5]||undefined,rot:a[6]||0,fl:!!a[7]});
  const z=d.zm||[0];if(z[0]>0)ZOOM={t:z[0],x:z[1],y:z[2],vw:z[3]};else ZOOM.t=0;shake=Math.max(shake,d.sk||0);
- const ak=(d.a&&d.a[MYI])||0;NET.pq=NET.pq.filter(e=>e[0]>ak)}
+ const ak=(d.a&&d.a[MYI])||0;NET.pq=NET.pq.filter(e=>e[0]>ak);if(d.s===2)beginGuestFinish()}
 function netSnapIn(m){if(!NET.client)return;const hp=NET.order.find(p=>p.peer===m.peer);if(!hp||hp.presence.h!==1)return;try{netApply(m.data)}catch(e){}}
 function nclientTick(){frame++;gimUpd();if(shake>0)shake*=.85;
  for(const p of PL){if(p.tx!=null){const dx=p.tx-p.x,dy=p.ty-p.y;if(Math.abs(dx)+Math.abs(dy)>260){p.x=p.tx;p.y=p.ty}else{p.x+=dx*.5;p.y+=dy*.5}}}
  for(const o of PR)o.x+=o.vx;
  for(const q of PT){q.x+=q.vx;q.y+=q.vy;q.vx*=.93;q.vy*=.93;q.t--}PT=PT.filter(q=>q.t>0);
  for(const e of EF)e.t++;EF=EF.filter(e=>e.t<e.T);for(const l of LT)l.t--;LT=LT.filter(l=>l.t>0);
- if(ZOOM.t>0)ZOOM.t--;camUpd()}
-setInterval(()=>{if(!NET.client||state==='sel'||!NET.rm)return;const g=padIn(0);
+ if(ZOOM.t>0)ZOOM.t--;camUpd();if(state==='end'&&!$('res').classList.contains('on')){endT=Math.min(109,endT+1);showGuestResultWhenReady()}}
+setInterval(()=>{if(!NET.client||state!=='play'||!NET.rm)return;const g=padIn(0);
  const h=((HI.l||g.l)?1:0)|((HI.r||g.r)?2:0)|((HI.u||g.u)?4:0)|((HI.d||g.d)?8:0)|((HI.guard||g.guard)?16:0)|((HP.sm||g.smH)?32:0);
  let m=0;const pm={jump:1,atk:2,s1:4,s2:8,sm:16,dash:32,grab:64,taunt:128};for(const k in pm)if(PR_[k]||g[k])m|=pm[k];for(const k in PR_)delete PR_[k];
  if(m){NET.pid++;NET.pq.push([NET.pid,m]);if(NET.pq.length>10)NET.pq.shift()}
