@@ -38,6 +38,8 @@ eq("availableCount()",7);eq("$('fg').children.length",8);eq("setSlot(0,7);slotCh
 eq("start();$('back').onclick();localStorage.getItem(GH_KEY)",null);
 const finish="CD=0;state='end';endT=109;PL.forEach((p,i)=>{p.out=i!==1});finishTick();";
 eq("AUTO=true;start();"+finish+"localStorage.getItem(GH_KEY)",null);
+// Spectating with 1P on auto: the result names P1 instead of saying YOU WIN!.
+eq("AUTO=true;start();CD=0;state='end';endT=109;PL.forEach((p,i)=>{p.out=i!==0});finishTick();$('rt').textContent===`P1 ${PL[0].ch.n} の勝利`&&localStorage.getItem(GH_KEY)===null",true);
 eq("AUTO=false;start();pause(true);$('pz').events.click[0]({target:{closest:s=>s==='button'?{id:'pza'}:null}});AUTO=false;pause(false);"+finish+"localStorage.getItem(GH_KEY)",null);
 eq("AUTO=false;for(let i=0;i<100;i++){start();if(PL.some(p=>p.ci===7))throw Error('locked random')}true",true);
 eq(finish+"localStorage.getItem(GH_KEY)",'1');eq("availableCount()",8);eq("$('fg').children.length",9);assert.equal(x.dialogs.length,1);assert.equal(x.dialogs[0].querySelector('h1').textContent,'グール 参戦！');assert.equal(x.dialogs[0].querySelector('img').src,run('IMG.p[7]'));
@@ -51,7 +53,7 @@ eq("localStorage.getItem(GH_KEY)",null);assert.equal(x.dialogs.length,0);
 run("for(let i=0;i<60;i++)nclientTick()");
 eq("localStorage.getItem(GH_KEY)",'1');assert.equal(x.dialogs.length,1);run("netCmdIn({peer:'host',data:{t:'end',w:0}});for(let i=0;i<60;i++)nclientTick()");assert.equal(x.dialogs.length,1);
 persistent.clear();x=setup();run("NET.me='spectator';NET.order=[{peer:'host',presence:{h:1}}];netCmdIn({peer:'host',data:{t:'start',si:0,l:[[0,'host'],[1,'guest']]}});netCmdIn({peer:'host',data:{t:'end',w:0}});for(let i=0;i<60;i++)nclientTick()");eq("localStorage.getItem(GH_KEY)",null);
-console.log('PASS: initial roster, locked direct choice, offline CPU selection (100), abandoned, AUTO, manual defeat, cutin once, persisted reload, online client after FINISH, spectator, repeated end');
+console.log('PASS: initial roster, locked direct choice, offline CPU selection (100), abandoned, AUTO, AUTO result names P1, manual defeat, cutin once, persisted reload, online client after FINISH, spectator, repeated end');
 
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

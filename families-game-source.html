@@ -693,7 +693,7 @@ function finishTick(){
  for(const q of PT){q.x+=q.vx;q.y+=q.vy;q.vx*=.93;q.vy*=.93;q.t--}PT=PT.filter(q=>q.t>0);
  for(const l of LT)l.t--;LT=LT.filter(l=>l.t>0);
  camUpd();
- if(++endT===110){const w=PL.find(p=>!p.out);$('rt').textContent=w?(w.i===MYI?'YOU WIN!':`P${w.i+1} ${w.ch.n} の勝利`):'DRAW';$('ri').src=IMG.p[w?w.ci:0];$('res').classList.add('on');$('pad').style.display='none';if(NET.host)netCmd({t:'end',w:w?w.i:-1})}
+ if(++endT===110){const w=PL.find(p=>!p.out);$('rt').textContent=w?(w.i===MYI&&!(AUTO&&!NET.on)?'YOU WIN!':`P${w.i+1} ${w.ch.n} の勝利`):'DRAW';$('ri').src=IMG.p[w?w.ci:0];$('res').classList.add('on');$('pad').style.display='none';if(NET.host)netCmd({t:'end',w:w?w.i:-1})}
  if(NET.host&&frame%NET.sr===0)netSend();
 }
 function tick(){if(PAUSED&&!NET.on)return;if(NET.client){nclientTick();return}if(state==='end'){finishTick();return}frame++;if(shake>0)shake*=.85;
@@ -951,7 +951,7 @@ else if(d.bx&&!d.proj&&p.atT>=d.su&&p.atT<d.su+d.ac){const b=d.bx,rx=d.sym?p.x+b
 if(sl)fxDraw(fv('slash_trail',p),(p.atT-d.su)/d.ac*3,rx+b[2]/2,p.y+b[1]+b[3]/2,Math.max(b[2],b[3])*1.5,'c',1,false,Math.atan2(sl[1],sl[0]*p.f));
 else{cx.globalAlpha=.55;E(rx+b[2]/2,p.y+b[1]+b[3]/2,b[2]/2,b[3]/2,c.fx);cx.globalAlpha=1}}}
 cx.fillStyle=PC[p.i];cx.beginPath();const hy=p.y-(fl?92:84)*s;cx.moveTo(p.x-7,hy-12);cx.lineTo(p.x+7,hy-12);cx.lineTo(p.x,hy);cx.fill();
-cx.font='bold 11px system-ui';cx.textAlign='center';cx.fillText((p.i===MYI?'YOU':'P'+(p.i+1)),p.x,hy-15)}
+cx.font='bold 11px system-ui';cx.textAlign='center';cx.fillText((p.i===MYI&&!(AUTO&&!NET.on)?'YOU':'P'+(p.i+1)),p.x,hy-15)}
 function rr(x,y,w,h){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,8):cx.rect(x,y,w,h)}
 
 const WHEEL={x:850,y:374,rx:580,ry:580,rate:Math.PI*2/1080,count:12};
