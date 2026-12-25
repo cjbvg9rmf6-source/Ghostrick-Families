@@ -14,7 +14,7 @@ function setup(){
  }
  const get=id=>{if(!nodes.has(id))nodes.set(id,new E());return nodes.get(id)};
  const document={getElementById:get,createElement:t=>new E(t),body:new E(),head:new E(),documentElement:new E(),addEventListener(){},querySelectorAll:()=>[],hidden:false};
- const sandbox={console,document,navigator:{getGamepads:()=>[],maxTouchPoints:0},Image:class{constructor(){this.complete=true;this.width=1254;this.height=1254}},Audio:class{play(){return Promise.resolve()}pause(){}setAttribute(){}},localStorage:{getItem:k=>persistent.get(k)??null,setItem:(k,v)=>persistent.set(k,v)},matchMedia:()=>({matches:false,addEventListener(){}}),addEventListener(){},requestAnimationFrame:()=>0,cancelAnimationFrame(){},setInterval:f=>{intervals.push(f);return 0},setTimeout,clearTimeout,innerWidth:844,innerHeight:390,devicePixelRatio:1,performance:{now:()=>100},Date,Math,screen:{},crypto:require('crypto').webcrypto};
+ const sandbox={console,document,navigator:{getGamepads:()=>[],maxTouchPoints:0},Image:class{constructor(){this.complete=true;this.width=1254;this.height=1254}},Audio:class{play(){return Promise.resolve()}pause(){}setAttribute(){}},localStorage:{getItem:k=>persistent.get(k)??null,setItem:(k,v)=>persistent.set(k,v)},matchMedia:()=>({matches:false,addEventListener(){}}),addEventListener(){},requestAnimationFrame:()=>0,cancelAnimationFrame(){},setInterval:f=>{intervals.push(f);return 0},setTimeout,clearTimeout,innerWidth:844,innerHeight:390,devicePixelRatio:1,performance:{now:()=>100},Date,Math,screen:{},crypto:require('crypto').webcrypto,URLSearchParams,location:{search:'',href:'https://example.test/'}};
  sandbox.window=sandbox;sandbox.globalThis=sandbox;
  const c=vm.createContext(sandbox);
 
@@ -24,10 +24,13 @@ function setup(){
 async function main(){
  html=await new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(Error('entry failed to write game HTML')),2000);
-  vm.runInNewContext(fs.readFileSync('families-entry.js','utf8'),{
+  // The entry script reads window.* (i18n, relay config), so give its sandbox a window like a browser.
+  const entry={
    fetch:async()=>({ok:true,text:async()=>fs.readFileSync('families-game-source.html','utf8')}),
    document:{getElementById:()=>null,open(){},write(s){clearTimeout(timer);resolve(s)},close(){},querySelector:()=>({})},console
-  });
+  };
+  entry.window=entry;entry.globalThis=entry;
+  vm.runInNewContext(fs.readFileSync('families-entry.js','utf8'),entry);
  });
  let x=setup(),run=s=>x.run(s);
 const eq=(s,v)=>assert.equal(run(s),v,s);
@@ -35,6 +38,8 @@ eq("availableCount()",7);eq("$('fg').children.length",8);eq("setSlot(0,7);slotCh
 eq("start();$('back').onclick();localStorage.getItem(GH_KEY)",null);
 const finish="CD=0;state='end';endT=109;PL.forEach((p,i)=>{p.out=i!==1});finishTick();";
 eq("AUTO=true;start();"+finish+"localStorage.getItem(GH_KEY)",null);
+// Spectating with 1P on auto: the result names P1 instead of saying YOU WIN!.
+eq("AUTO=true;start();CD=0;state='end';endT=109;PL.forEach((p,i)=>{p.out=i!==0});finishTick();$('rt').textContent===`P1 ${PL[0].ch.n} の勝利`&&localStorage.getItem(GH_KEY)===null",true);
 eq("AUTO=false;start();pause(true);$('pz').events.click[0]({target:{closest:s=>s==='button'?{id:'pza'}:null}});AUTO=false;pause(false);"+finish+"localStorage.getItem(GH_KEY)",null);
 eq("AUTO=false;for(let i=0;i<100;i++){start();if(PL.some(p=>p.ci===7))throw Error('locked random')}true",true);
 eq(finish+"localStorage.getItem(GH_KEY)",'1');eq("availableCount()",8);eq("$('fg').children.length",9);assert.equal(x.dialogs.length,1);assert.equal(x.dialogs[0].querySelector('h1').textContent,'グール 参戦！');assert.equal(x.dialogs[0].querySelector('img').src,run('IMG.p[7]'));
@@ -43,9 +48,12 @@ eq("setSlot(0,7);start();PL[0].ci",7);run(finish);assert.equal(x.dialogs.length,
 x=setup();eq("availableCount()",8);eq("$('fg').children.length",9);
 persistent.clear();x=setup();eq("availableCount()",7);
 run("NET.me='guest';NET.order=[{peer:'host',presence:{h:1}},{peer:'guest',presence:{h:0}}];netCmdIn({peer:'host',data:{t:'start',si:0,l:[[0,'host'],[1,'guest']]}});netCmdIn({peer:'host',data:{t:'end',w:0}})");
-eq("localStorage.getItem(GH_KEY)",'1');assert.equal(x.dialogs.length,1);run("netCmdIn({peer:'host',data:{t:'end',w:0}})");assert.equal(x.dialogs.length,1);
-persistent.clear();x=setup();run("NET.me='spectator';NET.order=[{peer:'host',presence:{h:1}}];netCmdIn({peer:'host',data:{t:'start',si:0,l:[[0,'host'],[1,'guest']]}});netCmdIn({peer:'host',data:{t:'end',w:0}})");eq("localStorage.getItem(GH_KEY)",null);
-console.log('PASS: initial roster, locked direct choice, offline CPU selection (100), abandoned, AUTO, manual defeat, cutin once, persisted reload, online client, spectator, repeated end');
+// Guests now hold the FINISH presentation (60 frames) before the result, so the unlock waits for it.
+eq("localStorage.getItem(GH_KEY)",null);assert.equal(x.dialogs.length,0);
+run("for(let i=0;i<60;i++)nclientTick()");
+eq("localStorage.getItem(GH_KEY)",'1');assert.equal(x.dialogs.length,1);run("netCmdIn({peer:'host',data:{t:'end',w:0}});for(let i=0;i<60;i++)nclientTick()");assert.equal(x.dialogs.length,1);
+persistent.clear();x=setup();run("NET.me='spectator';NET.order=[{peer:'host',presence:{h:1}}];netCmdIn({peer:'host',data:{t:'start',si:0,l:[[0,'host'],[1,'guest']]}});netCmdIn({peer:'host',data:{t:'end',w:0}});for(let i=0;i<60;i++)nclientTick()");eq("localStorage.getItem(GH_KEY)",null);
+console.log('PASS: initial roster, locked direct choice, offline CPU selection (100), abandoned, AUTO, AUTO result names P1, manual defeat, cutin once, persisted reload, online client after FINISH, spectator, repeated end');
 
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
