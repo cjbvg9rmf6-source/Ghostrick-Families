@@ -200,14 +200,15 @@ SHIELD BREAK|SHIELD BREAK|防御破裂
   const html=src=>{
     if(!dict)return src;
     const heat='ヒートアップ！', shield='SHIELD BREAK';
-    return src.replace('<html lang="ja">','<html lang="'+language+'">')
+    // Embedded media are opaque: dictionary words can occur inside Base64.
+    return src.split(/(data:[^\s\"'<>;]+;base64,[A-Za-z0-9+/=]+)/g).map((part,i)=>i%2?part:part.replace('<html lang="ja">','<html lang="'+language+'">')
      .replace(/ヒートアップ！|SHIELD BREAK/g,k=>k===heat?'__FAMILY_WIRE_HEAT__':'__FAMILY_WIRE_SHIELD__')
      .replace(re[language],k=>dict[k])
      .replaceAll('>上<',language==='en'?'>Up<':'>上<')
      .replaceAll('>下<',language==='en'?'>Down<':'>下<')
      .replaceAll('>ONLINE<',language==='zh-Hans'?'>在线对战<':'>ONLINE<')
      .replaceAll('>RANDOM<',language==='zh-Hans'?'>随机<':'>RANDOM<')
-     .replaceAll('__FAMILY_WIRE_HEAT__',heat).replaceAll('__FAMILY_WIRE_SHIELD__',shield);
+     .replaceAll('__FAMILY_WIRE_HEAT__',heat).replaceAll('__FAMILY_WIRE_SHIELD__',shield)).join('');
   };
   const selector=()=>{
     const l=document.createElement('label');l.className='family-lang';
